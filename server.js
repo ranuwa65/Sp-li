@@ -8,16 +8,37 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
+app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
-const matchViewers = {};
-const matchChatHistories = {}; // මැච් අනුව චැට් හිස්ට්‍රි ගබඩා කරගැනීමට
+// matchId -> Set of active socket.id values
+const matchActiveSockets = {};
+const matchTotalViews = {};
+const matchChatHistories = {};
+
+function getMatchLiveCount(matchId) {
+    return matchActiveSockets[matchId] ? matchActiveSockets[matchId].size : 0;
+}
+
+const ADMIN_STATS_KEY = process.env.ADMIN_PANEL_KEY || 'streamx-admin-2026';
+
+function isAuthorizedAdmin(req) {
+    const keyFromHeader = req.get('x-admin-key') || '';
+    const keyFromQuery = typeof req.query.key === 'string' ? req.query.key : '';
+    const provided = (keyFromHeader || keyFromQuery).trim();
+    return Boolean(provided && provided === ADMIN_STATS_KEY);
+}
 
 const TAPMAD_PLAYLIST_URL = 'http://2nd.sm-monirul.top/@sm_iptv_bd/exp.php?tapmad=getPlaylist&sm=.m3u';
 let tapmadCache = { data: null, expiresAt: 0 };
+const approvedStreamUrls = new Set();
 
 const CRICBUZZ_API_URL = (process.env.CRICBUZZ_API_URL || 'https://cricbuzz-scraper-kkkw.onrender.com').replace(/\/+$/, '');
 let cricbuzzLiveCache = { data: null, expiresAt: 0 };
+const cricbuzzRankingsCache = new Map();
+
+const FOOTBALL_API_BASE = (process.env.FOOTBALL_API_BASE || 'https://football-live-api-wm4o.onrender.com').replace(/\/+$/, '');
+let footballLiveCache = { data: null, expiresAt: 0 };
 
 const UPSTREAM_STREAM_HEADERS = {
     'User-Agent': 'VLC/3.0.20 LibVLC/3.0.20',
@@ -31,18 +52,46 @@ const ALLOWED_STREAM_HOSTS = ['localhost', '127.0.0.1', 'streamx.website', 'www.
 function hasAllowedReferer(req) {
     const referer = req.get('referer') || '';
     if (!referer) return false;
-    const lowerRef = referer.toLowerCase();
-    return ALLOWED_STREAM_HOSTS.some(host => lowerRef.includes(host));
+    try {
+        const parsed = new URL(referer);
+        const host = (parsed.hostname || '').toLowerCase();
+        return ALLOWED_STREAM_HOSTS.includes(host);
+    } catch (e) {
+        return false;
+    }
 }
 
-// Short-Lived Stream Token Store (TTL: 90s)
 const STREAM_TOKEN_SECRET = process.env.STREAM_TOKEN_SECRET || crypto.randomBytes(32).toString('hex');
 const STREAM_TOKEN_TTL_MS = 90 * 1000;
-const streamTokenRegistry = new Map(); // token -> { url, expiresAt }
+const streamTokenRegistry = new Map();
 
-function createStreamToken(targetUrl) {
+function registerApprovedStreamUrl(url) {
+    const clean = String(url || '').trim();
+    if (/^https?:\/\//i.test(clean)) {
+        approvedStreamUrls.add(clean);
+    }
+}
+
+function isApprovedStreamUrl(url) {
+    const clean = String(url || '').trim();
+    if (!/^https?:\/\//i.test(clean)) return false;
+    if (approvedStreamUrls.has(clean)) return true;
+    try {
+        const targetOrigin = new URL(clean).origin;
+        for (const allowed of approvedStreamUrls) {
+            if (allowed === clean || allowed.startsWith(targetOrigin)) {
+                return true;
+            }
+        }
+    } catch (e) {}
+    return false;
+}
+
+function createStreamToken(targetUrl, extraHeaders = {}) {
     const cleanUrl = String(targetUrl || '').trim();
     if (!cleanUrl) return null;
+
+    registerApprovedStreamUrl(cleanUrl);
 
     const now = Date.now();
     for (const [key, entry] of streamTokenRegistry.entries()) {
@@ -60,7 +109,17 @@ function createStreamToken(targetUrl) {
 
     const token = `${randomPart}.${sigPart}`;
     const expiresAt = now + STREAM_TOKEN_TTL_MS;
-    streamTokenRegistry.set(token, { url: cleanUrl, expiresAt });
+    const cleanKid = String(extraHeaders.kid || '').trim().replace(/-/g, '').toLowerCase();
+    const cleanKey = String(extraHeaders.key || '').trim().replace(/-/g, '').toLowerCase();
+
+    streamTokenRegistry.set(token, {
+        url: cleanUrl,
+        expiresAt,
+        userAgent: String(extraHeaders.userAgent || '').trim(),
+        referer: String(extraHeaders.referer || '').trim(),
+        kid: cleanKid,
+        key: cleanKey
+    });
     return token;
 }
 
@@ -75,7 +134,6 @@ function resolveStreamToken(token) {
     return entry.url;
 }
 
-// GitHub Private Repo එකෙන් මුළු matches.json එකම fetch කරගැනීම
 async function getMatchesDataFromGitHub() {
     try {
         const response = await fetch('https://api.github.com/repos/yasirurandula84-coder/Datay/contents/matches.json', {
@@ -138,8 +196,19 @@ function parseM3uPlaylist(rawText) {
             }
         } else if (!line.startsWith('#')) {
             const rawStreamUrl = line.trim();
+            registerApprovedStreamUrl(rawStreamUrl);
+
             const titleName = pendingName || `Channel ${channels.length + 1}`;
-            const streamToken = createStreamToken(rawStreamUrl);
+            const streamToken = createStreamToken(rawStreamUrl, {
+                userAgent: pendingUserAgent,
+                referer: pendingReferer,
+                kid: pendingKid,
+                key: pendingKey
+            });
+            const isMpd = rawStreamUrl.toLowerCase().includes('.mpd') || Boolean(pendingKid && pendingKey);
+            const streamUrl = isMpd
+                ? `/mpd-proxy?token=${encodeURIComponent(streamToken)}`
+                : `/hls-proxy?token=${encodeURIComponent(streamToken)}`;
 
             channels.push({
                 id: `tv-${channels.length + 1}`,
@@ -147,11 +216,7 @@ function parseM3uPlaylist(rawText) {
                 title: titleName,
                 logo: pendingLogo,
                 group: pendingGroup,
-                stream_url: `/hls-proxy?token=${encodeURIComponent(streamToken)}`,
-                kid: pendingKid,
-                key: pendingKey,
-                referer: pendingReferer,
-                userAgent: pendingUserAgent
+                stream_url: streamUrl
             });
 
             pendingName = '';
@@ -167,8 +232,6 @@ function parseM3uPlaylist(rawText) {
     return channels;
 }
 
-// --- Clean Routes (URL එකෙන් .html ඉවත් කිරීම සඳහා) ---
-
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
@@ -181,7 +244,137 @@ app.get('/match', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'match.html'));
 });
 
-// --- Cricbuzz Live Scores API Route ---
+app.get('/profile', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'profile.html'));
+});
+
+app.get('/ranking', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'ranking.html'));
+});
+
+app.get('/admin-views', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'admin-views.html'));
+});
+
+app.get('/api/admin/views-stats', (req, res) => {
+    if (!isAuthorizedAdmin(req)) {
+        return res.status(401).json({ ok: false, error: 'Unauthorized' });
+    }
+
+    const allMatchIds = new Set([
+        ...Object.keys(matchActiveSockets),
+        ...Object.keys(matchTotalViews)
+    ]);
+
+    const rows = Array.from(allMatchIds).map((matchId) => {
+        const liveNow = getMatchLiveCount(matchId);
+        const totalViews = matchTotalViews[matchId] || 0;
+        const chatCount = Array.isArray(matchChatHistories[matchId])
+            ? matchChatHistories[matchId].length
+            : 0;
+
+        return {
+            matchId,
+            liveNow,
+            totalViews,
+            chatCount
+        };
+    });
+
+    rows.sort((a, b) => (b.liveNow - a.liveNow) || (b.totalViews - a.totalViews));
+
+    const summary = rows.reduce(
+        (acc, r) => {
+            acc.totalLiveNow += r.liveNow;
+            acc.totalAllViews += r.totalViews;
+            acc.totalChats += r.chatCount;
+            return acc;
+        },
+        { totalLiveNow: 0, totalAllViews: 0, totalChats: 0 }
+    );
+
+    return res.json({
+        ok: true,
+        updatedAt: new Date().toISOString(),
+        summary,
+        matches: rows
+    });
+});
+
+app.get('/api/football/live', async (req, res) => {
+    const tz = String(req.query.timezone || 'Asia/Colombo');
+    const now = Date.now();
+
+    if (footballLiveCache.data && footballLiveCache.tz === tz && now < footballLiveCache.expiresAt) {
+        return res.json(footballLiveCache.data);
+    }
+
+    try {
+        const apiUrl = `${FOOTBALL_API_BASE}/api/matches/live?timezone=${encodeURIComponent(tz)}`;
+        const response = await fetch(apiUrl, {
+            headers: { 'Accept': 'application/json' },
+            signal: AbortSignal.timeout(12000)
+        });
+
+        if (!response.ok) {
+            return res.status(502).json({
+                ok: false,
+                success: false,
+                error: `Upstream football API returned ${response.status}`
+            });
+        }
+
+        const payload = await response.json();
+        const leagues = Array.isArray(payload?.data?.leagues) ? payload.data.leagues : [];
+
+        const matches = [];
+        for (const league of leagues) {
+            for (const m of league.matches || []) {
+                matches.push({
+                    id: m.id,
+                    league: league.name || '',
+                    leagueLogo: league.logo || '',
+                    homeName: m.home?.name || m.home?.shortName || 'Home',
+                    homeScore: m.home?.score ?? 0,
+                    homeLogo: m.home?.logo || '',
+                    awayName: m.away?.name || m.away?.shortName || 'Away',
+                    awayScore: m.away?.score ?? 0,
+                    awayLogo: m.away?.logo || '',
+                    scoreStr: m.status?.scoreStr || `${m.home?.score ?? 0} - ${m.away?.score ?? 0}`,
+                    statusText: m.statusText || m.status?.liveTime?.short || 'LIVE',
+                    isLive: Boolean(m.isLive ?? m.status?.ongoing)
+                });
+            }
+        }
+
+        const result = {
+            ok: true,
+            success: true,
+            updatedAt: payload.updatedAt || new Date().toISOString(),
+            total: matches.length,
+            matches
+        };
+
+        footballLiveCache = {
+            tz,
+            data: result,
+            expiresAt: now + 25 * 1000
+        };
+
+        return res.json(result);
+    } catch (error) {
+        console.error('[FOOTBALL-LIVE] Error:', error.message);
+        if (footballLiveCache.data) {
+            return res.json({ ...footballLiveCache.data, stale: true });
+        }
+        return res.status(502).json({
+            ok: false,
+            success: false,
+            error: 'Failed to reach football live API'
+        });
+    }
+});
+
 app.get('/api/cricbuzz-live', async (req, res) => {
     const now = Date.now();
     if (cricbuzzLiveCache.data && now < cricbuzzLiveCache.expiresAt) {
@@ -190,9 +383,7 @@ app.get('/api/cricbuzz-live', async (req, res) => {
 
     try {
         const response = await fetch(`${CRICBUZZ_API_URL}/matches/live`, {
-            headers: {
-                'Accept': 'application/json'
-            },
+            headers: { 'Accept': 'application/json' },
             signal: AbortSignal.timeout(20000)
         });
 
@@ -219,7 +410,47 @@ app.get('/api/cricbuzz-live', async (req, res) => {
     }
 });
 
-// --- Tapmad / M3U Playlist API Route ---
+app.get('/api/cricbuzz-rankings', async (req, res) => {
+    const category = String(req.query.category || 'batting').trim().toLowerCase() || 'batting';
+    const gender = String(req.query.gender || 'men').trim().toLowerCase() || 'men';
+    const cacheKey = `${category}:${gender}`;
+    const now = Date.now();
+
+    const cached = cricbuzzRankingsCache.get(cacheKey);
+    if (cached && now < cached.expiresAt) {
+        return res.json({ ok: true, data: cached.data });
+    }
+
+    try {
+        const upstreamUrl = `${CRICBUZZ_API_URL}/rankings?category=${encodeURIComponent(category)}&gender=${encodeURIComponent(gender)}`;
+        const response = await fetch(upstreamUrl, {
+            headers: { 'Accept': 'application/json' },
+            signal: AbortSignal.timeout(25000)
+        });
+
+        if (!response.ok) {
+            return res.status(502).json({
+                ok: false,
+                error: `Upstream Cricbuzz rankings returned ${response.status}`
+            });
+        }
+
+        const data = await response.json();
+        cricbuzzRankingsCache.set(cacheKey, {
+            data,
+            expiresAt: now + 30 * 1000
+        });
+
+        return res.json({ ok: true, data });
+    } catch (error) {
+        console.error('Cricbuzz rankings proxy error:', error.message);
+        return res.status(502).json({
+            ok: false,
+            error: 'Failed to reach Cricbuzz rankings endpoint'
+        });
+    }
+});
+
 app.get('/api/tapmad-playlist', async (req, res) => {
     const now = Date.now();
     if (tapmadCache.data && now < tapmadCache.expiresAt) {
@@ -228,7 +459,8 @@ app.get('/api/tapmad-playlist', async (req, res) => {
 
     try {
         const response = await fetch(TAPMAD_PLAYLIST_URL, {
-            headers: UPSTREAM_STREAM_HEADERS
+            headers: UPSTREAM_STREAM_HEADERS,
+            signal: AbortSignal.timeout(15000)
         });
 
         if (!response.ok) {
@@ -264,7 +496,6 @@ app.get('/api/tapmad-playlist', async (req, res) => {
     }
 });
 
-// --- Image Proxy Route ---
 app.get('/img-proxy', async (req, res) => {
     const rawUrl = req.query.url;
     if (!rawUrl) {
@@ -299,6 +530,68 @@ app.get('/img-proxy', async (req, res) => {
     }
 });
 
+// --- Fast DASH (.mpd) Manifest Proxy Route (Referer Guard + Token Required + DRM Key Header) ---
+app.get('/mpd-proxy', async (req, res) => {
+    if (!hasAllowedReferer(req)) {
+        return res.status(403).send('Forbidden');
+    }
+
+    const token = req.query.token;
+    const targetUrl = resolveStreamToken(token);
+
+    if (!targetUrl) {
+        return res.status(403).send('Stream token expired or invalid');
+    }
+
+    try {
+        const tokenEntry = streamTokenRegistry.get(token);
+        const response = await fetch(targetUrl, {
+            headers: {
+                'User-Agent': (tokenEntry && tokenEntry.userAgent) || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+                'Accept': 'application/dash+xml,application/xml,text/xml,*/*',
+                'Referer': (tokenEntry && tokenEntry.referer) || (new URL(targetUrl).origin + '/')
+            },
+            redirect: 'follow',
+            signal: AbortSignal.timeout(15000)
+        });
+
+        if (!response.ok) {
+            return res.status(response.status).send(`MPD upstream error ${response.status}`);
+        }
+
+        let xmlText = await response.text();
+        const effectiveBase = response.url || targetUrl;
+        const baseDir = effectiveBase.substring(0, effectiveBase.lastIndexOf('/') + 1);
+
+        xmlText = xmlText.replace(/<BaseURL([^>]*)>([^<]+)<\/BaseURL>/gi, (match, attrs, relUrl) => {
+            const trimmed = relUrl.trim();
+            if (/^https?:\/\//i.test(trimmed)) return match;
+            const absUrl = new URL(trimmed, baseDir).toString();
+            return `<BaseURL${attrs}>${absUrl}</BaseURL>`;
+        });
+
+        if (!/<BaseURL[\s>]/i.test(xmlText)) {
+            xmlText = xmlText.replace(
+                /<Period([^>]*)>/i,
+                `<Period$1>\n    <BaseURL>${baseDir}</BaseURL>`
+            );
+        }
+
+        if (tokenEntry && tokenEntry.kid && tokenEntry.key) {
+            res.setHeader('X-Stream-Drm', `${tokenEntry.kid}:${tokenEntry.key}`);
+            res.setHeader('Access-Control-Expose-Headers', 'X-Stream-Drm');
+        }
+
+        res.setHeader('Content-Type', 'application/dash+xml; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        return res.send(xmlText);
+    } catch (error) {
+        console.error('[MPD-PROXY] Error:', error.message);
+        return res.status(502).send('Failed to proxy MPD');
+    }
+});
+
 // --- HLS / TS Stream Proxy Route (Referer Guard + Short-Lived Token + Low-Lag Chunk Streaming) ---
 app.get('/hls-proxy', async (req, res) => {
     if (!hasAllowedReferer(req)) {
@@ -313,10 +606,17 @@ app.get('/hls-proxy', async (req, res) => {
     }
 
     try {
+        const tokenEntry = streamTokenRegistry.get(token);
+        const upstreamHeaders = {
+            ...UPSTREAM_STREAM_HEADERS,
+            ...(tokenEntry && tokenEntry.userAgent ? { 'User-Agent': tokenEntry.userAgent } : {}),
+            ...(tokenEntry && tokenEntry.referer ? { 'Referer': tokenEntry.referer } : {})
+        };
+
         const response = await fetch(targetUrl, {
-            headers: UPSTREAM_STREAM_HEADERS,
+            headers: upstreamHeaders,
             redirect: 'follow',
-            signal: AbortSignal.timeout(15000)
+            signal: AbortSignal.timeout(20000)
         });
 
         const contentType = response.headers.get('content-type') || '';
@@ -351,7 +651,7 @@ app.get('/hls-proxy', async (req, res) => {
                             const absoluteUri = uri.startsWith('http')
                                 ? uri
                                 : new URL(uri, baseUrl).toString();
-                            const childToken = createStreamToken(absoluteUri);
+                            const childToken = createStreamToken(absoluteUri, tokenEntry || {});
                             return `URI="/hls-proxy?token=${encodeURIComponent(childToken)}"`;
                         });
                     }
@@ -360,7 +660,7 @@ app.get('/hls-proxy', async (req, res) => {
                     const absoluteUrl = trimmed.startsWith('http')
                         ? trimmed
                         : new URL(trimmed, baseUrl).toString();
-                    const segToken = createStreamToken(absoluteUrl);
+                    const segToken = createStreamToken(absoluteUrl, tokenEntry || {});
                     return `/hls-proxy?token=${encodeURIComponent(segToken)}`;
                 }
             });
@@ -385,7 +685,7 @@ app.get('/hls-proxy', async (req, res) => {
     } catch (error) {
         console.error('[HLS-PROXY] Catch error:', error);
         if (!res.headersSent) {
-            res.status(500).send('Proxy error: ' + error.message);
+            res.status(502).send('Proxy error: ' + error.message);
         } else {
             res.end();
         }
@@ -417,6 +717,19 @@ io.on('connection', (socket) => {
         io.emit('refreshMatchesData');
     });
 
+    socket.on('requestHlsToken', ({ url, userAgent, referer }) => {
+        const cleanUrl = String(url || '').trim();
+        if (!cleanUrl || !isApprovedStreamUrl(cleanUrl)) {
+            socket.emit('hlsProxyToken', { error: 'Unauthorized or invalid stream URL' });
+            return;
+        }
+        const token = createStreamToken(cleanUrl, { userAgent, referer });
+        socket.emit('hlsProxyToken', {
+            originalUrl: cleanUrl,
+            proxyUrl: `/hls-proxy?token=${encodeURIComponent(token)}`
+        });
+    });
+
     socket.on('requestStreamLink', async ({ matchId, serverType }) => {
         const allData = await getMatchesDataFromGitHub();
         let directLink = '';
@@ -440,33 +753,68 @@ io.on('connection', (socket) => {
         }
 
         let finalLink = directLink;
-        if (directLink && directLink.includes('.m3u8')) {
+        if (directLink) {
+            registerApprovedStreamUrl(directLink);
             const streamToken = createStreamToken(directLink);
-            finalLink = `/hls-proxy?token=${encodeURIComponent(streamToken)}`;
+            if (directLink.toLowerCase().includes('.mpd')) {
+                finalLink = `/mpd-proxy?token=${encodeURIComponent(streamToken)}`;
+            } else if (directLink.includes('.m3u8')) {
+                finalLink = `/hls-proxy?token=${encodeURIComponent(streamToken)}`;
+            }
         }
 
         socket.emit('secureStreamLink', finalLink);
     });
 
-    socket.on('joinMatch', ({ matchId, username }) => {
-        socket.join(matchId);
-        socket.username = username;
-        socket.currentMatch = matchId;
+    socket.on('joinMatch', ({ matchId, username, nameColor, avatar, verified }) => {
+        if (!matchId) return;
+        const safeMatchId = String(matchId).trim();
+        if (!safeMatchId) return;
 
-        if (!matchViewers[matchId]) {
-            matchViewers[matchId] = 0;
+        // Leave previous match room if switching matches on same socket
+        if (socket.currentMatch && socket.currentMatch !== safeMatchId) {
+            const prevId = socket.currentMatch;
+            socket.leave(prevId);
+            if (matchActiveSockets[prevId]) {
+                matchActiveSockets[prevId].delete(socket.id);
+                if (matchActiveSockets[prevId].size === 0) {
+                    delete matchActiveSockets[prevId];
+                }
+                io.to(prevId).emit('viewerCount', getMatchLiveCount(prevId));
+            }
         }
-        matchViewers[matchId]++;
-        io.to(matchId).emit('viewerCount', matchViewers[matchId]);
 
-        if (matchChatHistories[matchId] && matchChatHistories[matchId].length > 0) {
-            socket.emit('chatHistory', matchChatHistories[matchId]);
+        socket.join(safeMatchId);
+        socket.username = (username && String(username).trim()) || 'Guest';
+        socket.nameColor = nameColor || '';
+        socket.avatar = avatar || '';
+        socket.verified = Boolean(verified);
+        socket.currentMatch = safeMatchId;
+
+        if (!matchActiveSockets[safeMatchId]) {
+            matchActiveSockets[safeMatchId] = new Set();
+        }
+
+        const isNewSocketInMatch = !matchActiveSockets[safeMatchId].has(socket.id);
+        matchActiveSockets[safeMatchId].add(socket.id);
+
+        if (isNewSocketInMatch) {
+            if (!matchTotalViews[safeMatchId]) {
+                matchTotalViews[safeMatchId] = 0;
+            }
+            matchTotalViews[safeMatchId]++;
+        }
+
+        io.to(safeMatchId).emit('viewerCount', getMatchLiveCount(safeMatchId));
+
+        if (matchChatHistories[safeMatchId] && matchChatHistories[safeMatchId].length > 0) {
+            socket.emit('chatHistory', matchChatHistories[safeMatchId]);
         }
     });
 
     socket.on('chatMessage', (data) => {
         const matchId = socket.currentMatch;
-        if (!matchId) return;
+        if (!matchId || !data || !data.message) return;
 
         const sriLankaTime = new Date().toLocaleTimeString('en-US', {
             timeZone: 'Asia/Colombo',
@@ -475,10 +823,31 @@ io.on('connection', (socket) => {
             hour12: true
         });
 
+        const senderUsername =
+            (data.username && String(data.username).trim()) ||
+            (socket.username && String(socket.username).trim()) ||
+            'Guest';
+
+        if (data.username && String(data.username).trim()) {
+            socket.username = String(data.username).trim();
+        }
+        if (typeof data.verified === 'boolean') {
+            socket.verified = data.verified;
+        }
+        if (typeof data.nameColor === 'string') {
+            socket.nameColor = data.nameColor;
+        }
+        if (typeof data.avatar === 'string') {
+            socket.avatar = data.avatar;
+        }
+
         const messageData = {
             id: 'msg_' + Date.now() + Math.random().toString(36).substring(2, 7),
-            username: socket.username,
-            message: data.message,
+            username: senderUsername,
+            nameColor: data.nameColor || socket.nameColor || '',
+            avatar: data.avatar || socket.avatar || '',
+            verified: typeof data.verified === 'boolean' ? data.verified : Boolean(socket.verified),
+            message: String(data.message),
             replyTo: data.replyTo || null,
             time: sriLankaTime
         };
@@ -495,176 +864,34 @@ io.on('connection', (socket) => {
         io.to(matchId).emit('chatMessage', messageData);
     });
 
-    socket.on('disconnect', () => {
-        if (socket.currentMatch && matchViewers[socket.currentMatch]) {
-            matchViewers[socket.currentMatch]--;
-            if (matchViewers[socket.currentMatch] < 0) matchViewers[socket.currentMatch] = 0;
+    socket.on('sendReaction', (payload) => {
+        const matchId = socket.currentMatch;
+        if (!matchId) return;
 
-            io.to(socket.currentMatch).emit('viewerCount', matchViewers[socket.currentMatch]);
+        const emoji = String((payload && payload.emoji) || '').trim().slice(0, 12);
+        const label = String((payload && payload.label) || '').trim().slice(0, 24);
+        if (!emoji) return;
+
+        io.to(matchId).emit('stadiumReaction', {
+            id: 'rx_' + Date.now() + Math.random().toString(36).substring(2, 6),
+            emoji,
+            label,
+            username: socket.username || 'Fan'
+        });
+    });
+
+    socket.on('disconnect', () => {
+        const matchId = socket.currentMatch;
+        if (matchId && matchActiveSockets[matchId]) {
+            matchActiveSockets[matchId].delete(socket.id);
+            if (matchActiveSockets[matchId].size === 0) {
+                delete matchActiveSockets[matchId];
+            }
+            io.to(matchId).emit('viewerCount', getMatchLiveCount(matchId));
         }
         console.log('User disconnected: ' + socket.id);
     });
 });
-
-// --- Auto-Post Newly LIVE Matches to StreamX Telegram Group (Country Emoji) ---
-const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
-const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || '';
-const PUBLIC_SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://www.streamx.website').replace(/\/+$/, '');
-const EXTERNAL_SPORTS_FEED_URL = 'https://raw.githubusercontent.com/sm-monirulislam/Upcoming-and-Live-Sports-Data/refs/heads/main/Sports_data.json';
-
-const announcedLiveMatches = new Set();
-let isTelegramCheckRunning = false;
-
-const TEAM_COUNTRY_EMOJIS = {
-    'india': '🇮🇳',
-    'new zealand': '🇳🇿',
-    'sri lanka': '🇱🇰',
-    'australia': '🇦🇺',
-    'england': '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
-    'pakistan': '🇵🇰',
-    'south africa': '🇿🇦',
-    'bangladesh': '🇧🇩',
-    'afghanistan': '🇦🇫',
-    'west indies': '🇯🇲',
-    'ireland': '🇮🇪',
-    'zimbabwe': '🇿🇼',
-    'netherlands': '🇳🇱',
-    'scotland': '🏴󠁧󠁢󠁳󠁣󠁴󠁿',
-    'nepal': '🇳🇵',
-    'uae': '🇦🇪',
-    'united arab emirates': '🇦🇪',
-    'oman': '🇴🇲',
-    'usa': '🇺🇸',
-    'united states': '🇺🇸',
-    'canada': '🇨🇦',
-    'namibia': '🇳🇦',
-    'kenya': '🇰🇪',
-    'argentina': '🇦🇷',
-    'brazil': '🇧🇷',
-    'france': '🇫🇷',
-    'germany': '🇩🇪',
-    'spain': '🇪🇸',
-    'portugal': '🇵🇹',
-    'italy': '🇮🇹',
-    'japan': '🇯🇵',
-    'south korea': '🇰🇷',
-    'china': '🇨🇳'
-};
-
-function getTeamCountryEmoji(teamName) {
-    const clean = String(teamName || '').trim().toLowerCase();
-    if (!clean) return '🏳️';
-    if (TEAM_COUNTRY_EMOJIS[clean]) return TEAM_COUNTRY_EMOJIS[clean];
-
-    for (const [key, emoji] of Object.entries(TEAM_COUNTRY_EMOJIS)) {
-        if (clean.includes(key)) return emoji;
-    }
-    return '🏳️';
-}
-
-function escapeHtml(text) {
-    return String(text || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-}
-
-function buildMatchSlug(cat, idx, title) {
-    return `${(cat || 'other').toLowerCase()}-${idx}-${(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-}
-
-async function sendTelegramLivePost(matchPayload) {
-    if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
-
-    const { title, teamA, teamB, category, startTime, watchUrl } = matchPayload;
-    const emojiA = getTeamCountryEmoji(teamA);
-    const emojiB = getTeamCountryEmoji(teamB);
-    const teamsLine = (teamA || teamB)
-        ? `${emojiA} <b>${escapeHtml(teamA || 'Team A')}</b> vs ${emojiB} <b>${escapeHtml(teamB || 'Team B')}</b>`
-        : '';
-
-    const messageText = [
-        `🔴 <b>LIVE NOW ON STREAMX</b>`,
-        ``,
-        `🏏 <b>Match:</b> ${escapeHtml(title)}`,
-        teamsLine ? `🆚 <b>Teams:</b> ${teamsLine}` : '',
-        category ? `📂 <b>Category:</b> ${escapeHtml(category)}` : '',
-        startTime ? `🕒 <b>Start Time:</b> ${escapeHtml(startTime)}` : '',
-        `🌐 <b>Site:</b> <a href="${PUBLIC_SITE_URL}">www.streamx.website</a>`,
-        `▶️ <b>Watch Live:</b> <a href="${watchUrl}">Click Here to Watch</a>`
-    ].filter(Boolean).join('\n');
-
-    const baseTgApi = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}`;
-    const msgRes = await fetch(`${baseTgApi}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            chat_id: TELEGRAM_CHAT_ID,
-            text: messageText,
-            parse_mode: 'HTML',
-            disable_web_page_preview: false
-        }),
-        signal: AbortSignal.timeout(12000)
-    });
-
-    if (!msgRes.ok) {
-        const errText = await msgRes.text().catch(() => '');
-        console.error('[TG-AUTO] Failed to send message:', msgRes.status, errText);
-    }
-}
-
-async function checkAndAnnounceLiveMatches() {
-    if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
-    if (isTelegramCheckRunning) return;
-    isTelegramCheckRunning = true;
-
-    try {
-        const res = await fetch(`${EXTERNAL_SPORTS_FEED_URL}?t=${Date.now()}`, {
-            cache: 'no-store',
-            signal: AbortSignal.timeout(15000)
-        });
-        if (!res.ok) return;
-
-        const data = await res.json();
-        const matches = Array.isArray(data.matches) ? data.matches : [];
-
-        for (let idx = 0; idx < matches.length; idx++) {
-            const m = matches[idx];
-            const status = String(m.status || '').trim().toUpperCase();
-            if (status !== 'LIVE') continue;
-
-            const info = m.eventInfo || {};
-            const teamA = info.teamA || '';
-            const teamB = info.teamB || '';
-            const title = m.event_name || `${teamA || 'Team A'} Vs ${teamB || 'Team B'}`;
-            const slugId = buildMatchSlug(m.Category, idx, title);
-            const uniqueKey = `${slugId}|${title.toLowerCase()}`;
-
-            if (announcedLiveMatches.has(uniqueKey)) continue;
-            announcedLiveMatches.add(uniqueKey);
-
-            const watchUrl = `${PUBLIC_SITE_URL}/match?id=${encodeURIComponent(slugId)}&title=${encodeURIComponent(title)}`;
-
-            await sendTelegramLivePost({
-                title,
-                teamA,
-                teamB,
-                category: m.Category || '',
-                startTime: info.startTime || '',
-                watchUrl
-            });
-        }
-    } catch (error) {
-        console.error('[TG-AUTO] Feed check error:', error.message);
-    } finally {
-        isTelegramCheckRunning = false;
-    }
-}
-
-if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
-    setTimeout(checkAndAnnounceLiveMatches, 5000);
-    setInterval(checkAndAnnounceLiveMatches, 60 * 1000);
-}
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
