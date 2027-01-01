@@ -76,6 +76,73 @@
             text-decoration: none; display: flex; align-items: center; gap: 8px;
         }
 
+        .nav-right-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .nav-signin-btn {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border: 1px solid rgba(165, 180, 252, 0.5);
+            color: #fff;
+            height: 40px;
+            padding: 0 15px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.34);
+            transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+            white-space: nowrap;
+        }
+        .nav-signin-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+            box-shadow: 0 8px 22px rgba(99, 102, 241, 0.48);
+        }
+        .nav-signin-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .nav-user-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 13px 0 6px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(165, 180, 252, 0.35);
+            color: #fff;
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 800;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .nav-user-pill:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: #818cf8;
+        }
+        .nav-user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid #818cf8;
+            background: #181824;
+        }
+        .nav-verified-icon {
+            color: #38bdf8;
+            font-size: 12px;
+        }
+
         .menu-toggle-btn {
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.14);
@@ -192,7 +259,186 @@
         }
 
         @media (max-width: 640px) {
-            .navbar { padding: 12px 16px; }
+            .navbar { padding: 12px 14px; gap: 8px; }
+            .navbar .logo { font-size: 18px; }
+            .nav-signin-btn { height: 36px; padding: 0 11px; font-size: 12px; }
+            .nav-user-pill { height: 36px; padding: 0 10px 0 5px; font-size: 12px; }
+            .menu-toggle-btn { width: 38px; height: 38px; font-size: 16px; }
+        }
+
+        /* Auth Modal */
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10005;
+            background: rgba(5, 6, 10, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .auth-overlay.active {
+            display: flex;
+        }
+        .auth-modal {
+            width: 100%;
+            max-width: 410px;
+            background: linear-gradient(155deg, #171a29, #0d0f17);
+            border: 1px solid rgba(99, 102, 241, 0.38);
+            border-radius: 22px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+            padding: 24px 22px;
+            position: relative;
+        }
+        .google-signin-btn {
+            width: 100%;
+            background: #ffffff;
+            color: #0f172a;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .google-signin-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(0.97);
+        }
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+            color: #64748b;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .auth-divider::before, .auth-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 5px;
+            border-radius: 13px;
+            margin-bottom: 14px;
+        }
+        .auth-tab-btn {
+            border: none;
+            background: transparent;
+            color: #9ca3af;
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .auth-tab-btn.active {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        }
+        .auth-field {
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .auth-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-bottom: 5px;
+        }
+        .auth-field input {
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 11px;
+            padding: 10px 13px;
+            color: #fff;
+            font-size: 13.5px;
+            outline: none;
+        }
+        .auth-field input:focus {
+            border-color: #818cf8;
+        }
+        .auth-submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border: none;
+            border-radius: 12px;
+            padding: 11px;
+            color: #fff;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.38);
+            margin-top: 2px;
+        }
+        .auth-submit-btn:hover {
+            filter: brightness(1.08);
+        }
+        .auth-status-msg {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.5;
+            text-align: center;
+            min-height: 18px;
+            color: #fca5a5;
+        }
+        .verify-pending-box {
+            display: none;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(165, 180, 252, 0.35);
+            text-align: center;
+            font-size: 12px;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
+        .verify-action-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .verify-action-btn {
+            background: rgba(99, 102, 241, 0.25);
+            border: 1px solid rgba(165, 180, 252, 0.5);
+            color: #fff;
+            border-radius: 9px;
+            padding: 6px 11px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .verify-action-btn.primary {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            border-color: rgba(74, 222, 128, 0.6);
+        }
+        .verify-action-btn:hover {
+            filter: brightness(1.1);
         }
 
         .container {
@@ -904,9 +1150,22 @@
 
     <nav class="navbar">
         <a href="/" class="logo"><i class="fa-solid fa-play" style="color: var(--primary-color); font-size: 18px;"></i> STREAMX</a>
-        <button type="button" class="menu-toggle-btn" id="openDrawerBtn" onclick="toggleRightDrawer(true)" aria-label="Open Menu">
-            <i class="fa-solid fa-bars"></i>
-        </button>
+
+        <div class="nav-right-actions">
+            <button type="button" class="nav-signin-btn" id="navSignInBtn" onclick="openAuthModal('login')">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign In
+            </button>
+
+            <a href="/profile" class="nav-user-pill" id="navUserPill" style="display: none;" title="Open Profile">
+                <img src="https://i.ibb.co/ymmmPBWw/1793782216727.jpg" alt="Avatar" class="nav-user-avatar" id="navUserAvatar">
+                <span id="navUserName">Member</span>
+                <i class="fa-solid fa-circle-check nav-verified-icon" title="Verified Member"></i>
+            </a>
+
+            <button type="button" class="menu-toggle-btn" id="openDrawerBtn" onclick="toggleRightDrawer(true)" aria-label="Open Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
     </nav>
 
     <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleRightDrawer(false)"></div>
@@ -918,10 +1177,69 @@
             </button>
         </div>
         <a href="/" class="drawer-link active"><i class="fa-solid fa-house"></i> Home</a>
-        <a href="/ranking.html" class="drawer-link"><i class="fa-solid fa-trophy"></i> Cricket Ranking</a>
+        <a href="/profile" class="drawer-link"><i class="fa-solid fa-user-check"></i> My Profile</a>
+        <a href="/ranking" class="drawer-link"><i class="fa-solid fa-trophy"></i> Cricket Ranking</a>
         <a href="https://t.me/your_streamx_group" target="_blank" rel="noopener noreferrer" class="drawer-link"><i class="fa-brands fa-telegram" style="color: #38bdf8;"></i> Telegram Group</a>
         <button type="button" class="drawer-link" style="width: 100%; cursor: pointer; text-align: left;" onclick="toggleRightDrawer(false); openPrivacyModal();"><i class="fa-solid fa-shield-halved" style="color: #a5b4fc;"></i> Privacy Policy</button>
     </aside>
+
+    <!-- Sign In / Sign Up Modal (Google One-Click + Firebase Email Verification Link) -->
+    <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="auth-modal">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                <h3 id="authModalTitle" style="margin: 0; font-size: 17px; font-weight: 800; color: #fff;">
+                    <i class="fa-solid fa-user-shield" style="color: #818cf8;"></i> StreamX Account
+                </h3>
+                <button type="button" class="tapmad-close-btn" onclick="closeAuthModal()" aria-label="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <button type="button" class="google-signin-btn" id="googleSignInBtn" onclick="handleGoogleSignIn()">
+                <i class="fa-brands fa-google" style="color: #ea4335; font-size: 16px;"></i>
+                <span>Continue with Google</span>
+            </button>
+
+            <div class="auth-divider">or with email</div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Sign In</button>
+                <button type="button" class="auth-tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Create Account</button>
+            </div>
+
+            <form id="authForm" onsubmit="handleEmailAuthSubmit(event)">
+                <div class="auth-field" id="authNameField" style="display: none;">
+                    <label for="authDisplayName">Chat Display Name</label>
+                    <input type="text" id="authDisplayName" placeholder="e.g. Kasun Perera" maxlength="28">
+                </div>
+                <div class="auth-field" id="authEmailField">
+                    <label for="authEmail">Gmail / Email Address</label>
+                    <input type="email" id="authEmail" placeholder="you@gmail.com" required>
+                </div>
+                <div class="auth-field" id="authPassField">
+                    <label for="authPassword">Password</label>
+                    <input type="password" id="authPassword" placeholder="At least 6 characters" required minlength="6">
+                </div>
+
+                <button type="submit" class="auth-submit-btn" id="authSubmitBtn">Sign In</button>
+                <div class="auth-status-msg" id="authStatusMsg"></div>
+
+                <div class="verify-pending-box" id="verifyPendingBox">
+                    <div id="verifyPendingText">
+                        Verification link sent to your Gmail. Open your email (or Spam folder), click the verification button/link, then click below:
+                    </div>
+                    <div class="verify-action-row">
+                        <button type="button" class="verify-action-btn primary" id="checkVerifiedBtn" onclick="checkEmailVerifiedAndFinish()">
+                            <i class="fa-solid fa-check"></i> I Have Verified
+                        </button>
+                        <button type="button" class="verify-action-btn" id="resendVerifyLinkBtn" onclick="resendVerificationLink()">
+                            <i class="fa-solid fa-rotate-right"></i> Resend Link
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <div class="container">
 
@@ -1024,13 +1342,13 @@
             </div>
             <div class="privacy-modal-body">
                 <h4>1. Information We Collect</h4>
-                <p>StreamX does not require user registration or personal accounts to browse live sports schedules. Basic technical details such as browser type, device viewport, or search queries entered on the page remain strictly functional for your session.</p>
+                <p>StreamX allows instant live sports viewing without mandatory sign-in. If you sign in with a member account, your display name, name color, profile picture, watch history, and match reminders are saved to personalize your experience.</p>
 
                 <h4>2. Live Streams &amp; External Links</h4>
                 <p>Match feeds, team logos, and community channels (such as our Telegram group) may link to or load third-party sources. Those external platforms operate under their own privacy policies and terms.</p>
 
                 <h4>3. Cookies &amp; Local Storage</h4>
-                <p>We do not use invasive tracking cookies to sell personal data. Standard browser caching or network requests are used only to keep live match listings and channel counts up to date.</p>
+                <p>Browser storage, Firebase authentication, and Firestore profile data are used to keep your signed-in state, profile settings, live match listings, and channel counts up to date.</p>
 
                 <h4>4. Changes to This Policy</h4>
                 <p>We may update this Privacy Policy from time to time as StreamX evolves. Continued use of StreamX indicates acceptance of the current policy.</p>
@@ -1056,6 +1374,345 @@
         <a href="/category/motorsports" class="bottom-nav-item"><i class="fa-solid fa-flag-checkered"></i><span>Motorsports</span></a>
     </nav>
 
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            sendEmailVerification,
+            updateProfile
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        const FALLBACK_AVATAR = "https://i.ibb.co/ymmmPBWw/1793782216727.jpg";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAgKbo_M5Nr-hCxB08LeEbnSECdqkZ8JXw",
+            authDomain: "streamx-98c47.firebaseapp.com",
+            projectId: "streamx-98c47",
+            storageBucket: "streamx-98c47.firebasestorage.app",
+            messagingSenderId: "1069598060706",
+            appId: "1:1069598060706:web:82103ec37e800884eb27fb",
+            measurementId: "G-FW8DVLR3EJ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        let currentAuthMode = 'login';
+        let pendingVerificationUser = null;
+        let pendingCustomName = '';
+
+        function syncUserCache(profile) {
+            if (!profile) {
+                localStorage.removeItem('streamx_user');
+                renderNavbarAuthState(null);
+                return;
+            }
+            localStorage.setItem('streamx_user', JSON.stringify(profile));
+            if (profile.name) {
+                localStorage.setItem('chat_username', profile.name);
+            }
+            renderNavbarAuthState(profile);
+        }
+
+        function renderNavbarAuthState(profile) {
+            const signInBtn = document.getElementById('navSignInBtn');
+            const userPill = document.getElementById('navUserPill');
+            const userAvatar = document.getElementById('navUserAvatar');
+            const userNameEl = document.getElementById('navUserName');
+
+            if (profile && (profile.uid || profile.email || profile.name)) {
+                if (signInBtn) signInBtn.style.display = 'none';
+                if (userPill) {
+                    userPill.style.display = 'inline-flex';
+                    if (userNameEl) {
+                        userNameEl.textContent = profile.name || 'Member';
+                        userNameEl.style.color = profile.nameColor || '#ffffff';
+                    }
+                    if (userAvatar) {
+                        userAvatar.src = profile.avatar || FALLBACK_AVATAR;
+                        userAvatar.onerror = function () { this.src = FALLBACK_AVATAR; };
+                    }
+                }
+            } else {
+                if (signInBtn) signInBtn.style.display = 'inline-flex';
+                if (userPill) userPill.style.display = 'none';
+            }
+        }
+
+        async function loadOrCreateUserDoc(firebaseUser, customDisplayName = '') {
+            const userRef = doc(db, 'users', firebaseUser.uid);
+            const snap = await getDoc(userRef);
+
+            const defaultName = (
+                customDisplayName ||
+                firebaseUser.displayName ||
+                (firebaseUser.email ? firebaseUser.email.split('@')[0] : 'Member')
+            ).trim();
+            const defaultAvatar = firebaseUser.photoURL || FALLBACK_AVATAR;
+
+            if (!snap.exists()) {
+                const freshDoc = {
+                    uid: firebaseUser.uid,
+                    email: firebaseUser.email || '',
+                    name: defaultName,
+                    nameColor: '#38bdf8',
+                    avatar: defaultAvatar,
+                    verified: true,
+                    totalWatched: 0,
+                    categoryCounts: {},
+                    watchHistory: [],
+                    reminders: [],
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                };
+                await setDoc(userRef, freshDoc);
+                return freshDoc;
+            }
+
+            const existing = snap.data() || {};
+            const merged = {
+                uid: firebaseUser.uid,
+                email: firebaseUser.email || existing.email || '',
+                name: existing.name || defaultName,
+                nameColor: existing.nameColor || '#38bdf8',
+                avatar: existing.avatar || defaultAvatar,
+                verified: true,
+                totalWatched: Number(existing.totalWatched || 0),
+                categoryCounts: existing.categoryCounts || {},
+                watchHistory: Array.isArray(existing.watchHistory) ? existing.watchHistory : [],
+                reminders: Array.isArray(existing.reminders) ? existing.reminders : []
+            };
+
+            await setDoc(userRef, {
+                email: merged.email,
+                name: merged.name,
+                avatar: merged.avatar,
+                verified: true,
+                updatedAt: serverTimestamp()
+            }, { merge: true });
+
+            return merged;
+        }
+
+        onAuthStateChanged(auth, async (firebaseUser) => {
+            if (!firebaseUser) {
+                syncUserCache(null);
+                return;
+            }
+
+            const isGoogle = firebaseUser.providerData?.some(p => p.providerId === 'google.com');
+            if (!firebaseUser.emailVerified && !isGoogle) {
+                pendingVerificationUser = firebaseUser;
+                renderNavbarAuthState(null);
+                return;
+            }
+
+            syncUserCache({
+                uid: firebaseUser.uid,
+                email: firebaseUser.email || '',
+                name: firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split('@')[0] : 'Member'),
+                nameColor: '#38bdf8',
+                avatar: firebaseUser.photoURL || FALLBACK_AVATAR,
+                verified: true
+            });
+
+            try {
+                const fullProfile = await loadOrCreateUserDoc(firebaseUser);
+                syncUserCache(fullProfile);
+            } catch (err) {
+                console.warn('[Firestore] Profile sync fallback:', err.message);
+            }
+        });
+
+        function setAuthStatus(msg, isError = true) {
+            const el = document.getElementById('authStatusMsg');
+            if (!el) return;
+            el.style.color = isError ? '#fca5a5' : '#86efac';
+            el.textContent = msg || '';
+        }
+
+        function showVerifyBox(emailText) {
+            const box = document.getElementById('verifyPendingBox');
+            const txt = document.getElementById('verifyPendingText');
+            if (txt && emailText) {
+                txt.textContent = `Verification link sent to ${emailText}. Click the button/link in your email (check Spam/Promotions if needed), then click "I Have Verified".`;
+            }
+            if (box) box.style.display = 'block';
+        }
+
+        function hideVerifyBox() {
+            const box = document.getElementById('verifyPendingBox');
+            if (box) box.style.display = 'none';
+        }
+
+        window.openAuthModal = function (mode = 'login') {
+            currentAuthMode = mode;
+            pendingVerificationUser = null;
+            pendingCustomName = '';
+            const overlay = document.getElementById('authOverlay');
+            const tabLogin = document.getElementById('tabLoginBtn');
+            const tabRegister = document.getElementById('tabRegisterBtn');
+            const nameField = document.getElementById('authNameField');
+            const submitBtn = document.getElementById('authSubmitBtn');
+
+            setAuthStatus('');
+            hideVerifyBox();
+            const isLogin = mode === 'login';
+            if (tabLogin) tabLogin.classList.toggle('active', isLogin);
+            if (tabRegister) tabRegister.classList.toggle('active', !isLogin);
+            if (nameField) nameField.style.display = isLogin ? 'none' : 'block';
+            if (submitBtn) submitBtn.textContent = isLogin ? 'Sign In' : 'Create Account & Send Link';
+
+            if (overlay) overlay.classList.add('active');
+        };
+
+        window.closeAuthModal = function () {
+            const overlay = document.getElementById('authOverlay');
+            if (overlay) overlay.classList.remove('active');
+        };
+
+        window.switchAuthTab = function (mode) {
+            window.openAuthModal(mode);
+        };
+
+        document.addEventListener('click', (e) => {
+            const overlay = document.getElementById('authOverlay');
+            if (overlay && overlay.classList.contains('active') && e.target === overlay) {
+                window.closeAuthModal();
+            }
+        });
+
+        window.handleGoogleSignIn = async function () {
+            const btn = document.getElementById('googleSignInBtn');
+            setAuthStatus('Opening Google Sign-In...', false);
+            if (btn) btn.disabled = true;
+
+            try {
+                const result = await signInWithPopup(auth, googleProvider);
+                const fullProfile = await loadOrCreateUserDoc(result.user);
+                syncUserCache(fullProfile);
+                window.closeAuthModal();
+            } catch (err) {
+                console.error('[Google Sign-In]', err);
+                setAuthStatus(err.message || 'Google Sign-In failed.', true);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        };
+
+        window.resendVerificationLink = async function () {
+            const user = pendingVerificationUser || auth.currentUser;
+            const btn = document.getElementById('resendVerifyLinkBtn');
+            if (!user) {
+                setAuthStatus('Please enter your email and password again to resend.', true);
+                return;
+            }
+            if (btn) btn.disabled = true;
+            try {
+                await sendEmailVerification(user);
+                setAuthStatus(`Verification link resent to ${user.email}!`, false);
+            } catch (err) {
+                setAuthStatus(err.message || 'Could not resend verification link.', true);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        };
+
+        window.checkEmailVerifiedAndFinish = async function () {
+            const user = pendingVerificationUser || auth.currentUser;
+            const btn = document.getElementById('checkVerifiedBtn');
+            if (!user) {
+                setAuthStatus('Session not found. Please sign in or create account again.', true);
+                return;
+            }
+            if (btn) btn.disabled = true;
+            setAuthStatus('Checking email verification status...', false);
+
+            try {
+                await user.reload();
+                const freshUser = auth.currentUser || user;
+                if (!freshUser.emailVerified) {
+                    setAuthStatus('Email is not verified yet. Click the link in your Gmail first.', true);
+                    return;
+                }
+
+                const fullProfile = await loadOrCreateUserDoc(freshUser, pendingCustomName);
+                syncUserCache(fullProfile);
+                pendingVerificationUser = null;
+                pendingCustomName = '';
+                hideVerifyBox();
+                window.closeAuthModal();
+            } catch (err) {
+                setAuthStatus(err.message || 'Failed to verify email status.', true);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        };
+
+        window.handleEmailAuthSubmit = async function (e) {
+            e.preventDefault();
+            const email = (document.getElementById('authEmail')?.value || '').trim().toLowerCase();
+            const password = document.getElementById('authPassword')?.value || '';
+            const customName = (document.getElementById('authDisplayName')?.value || '').trim();
+            const submitBtn = document.getElementById('authSubmitBtn');
+
+            if (!email || password.length < 6) {
+                setAuthStatus('Enter a valid email and 6+ character password.', true);
+                return;
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
+            setAuthStatus('');
+
+            try {
+                if (currentAuthMode === 'register') {
+                    pendingCustomName = customName;
+                    setAuthStatus('Creating account & sending verification link...', false);
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    if (customName) {
+                        await updateProfile(cred.user, { displayName: customName });
+                    }
+                    await sendEmailVerification(cred.user);
+                    pendingVerificationUser = cred.user;
+                    showVerifyBox(email);
+                    setAuthStatus(`Verification link sent to ${email}!`, false);
+                } else {
+                    setAuthStatus('Signing in...', false);
+                    const cred = await signInWithEmailAndPassword(auth, email, password);
+                    const isGoogle = cred.user.providerData?.some(p => p.providerId === 'google.com');
+                    if (!cred.user.emailVerified && !isGoogle) {
+                        pendingVerificationUser = cred.user;
+                        showVerifyBox(email);
+                        setAuthStatus('Please verify your email using the link sent to your inbox.', true);
+                        return;
+                    }
+                    const fullProfile = await loadOrCreateUserDoc(cred.user, customName);
+                    syncUserCache(fullProfile);
+                    window.closeAuthModal();
+                }
+            } catch (err) {
+                console.error('[Email Auth]', err);
+                setAuthStatus(err.message || 'Authentication failed.', true);
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        };
+    </script>
+
     <script>
         (function startDevBySriLankaLoop() {
             const el = document.getElementById("devBySriLankaText");
@@ -1066,13 +1723,6 @@
             const eraseStepMs = 45;
             let index = 0;
             let timerId = null;
-
-            function clearTimer() {
-                if (timerId) {
-                    clearTimeout(timerId);
-                    timerId = null;
-                }
-            }
 
             function typeNext() {
                 if (index <= phrase.length) {
