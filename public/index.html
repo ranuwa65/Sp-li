@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamX - Live Sports Streaming</title>
+    <!-- Open Graph / Social Media Meta Tags -->
+    <meta property="og:title" content="StreamX - Ultimate Live Sports Experience">
+    <meta property="og:description" content="Stream live cricket matches in high definition with live interactive chats and real-time community engagement.">
+    <meta property="og:image" content="https://i.ibb.co/ymmmPBWw/1793782216727.jpg">
+    <meta property="og:url" content="https://www.streamx.website/">
+    <meta property="og:type" content="website">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="StreamX - Ultimate Live Sports Experience">
+    <meta name="twitter:description" content="Stream live cricket matches in high definition with live interactive chats.">
+    <meta name="twitter:image" content="https://i.ibb.co/ymmmPBWw/1793782216727.jpg">
+
+    <!-- Website Favicon / Google Search Logo -->
+    <link rel="icon" type="image/jpeg" href="https://i.ibb.co/ymmmPBWw/1793782216727.jpg">
+    <link rel="shortcut icon" type="image/jpeg" href="https://i.ibb.co/ymmmPBWw/1793782216727.jpg">
+    <link rel="apple-touch-icon" href="https://i.ibb.co/ymmmPBWw/1793782216727.jpg">
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent-color: #ff4757;
+            --bg-dark: #07070a;
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: #1f1f28; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-color); }
+
+        html, body {
+            background-color: var(--bg-dark);
+            color: #f3f4f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            padding-bottom: 84px;
+            overflow-x: clip;
+        }
+
+        .glow-orb-1 {
+            position: fixed; top: -100px; left: -100px; width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.16) 0%, transparent 70%);
+            border-radius: 50%; z-index: 0; pointer-events: none;
+        }
+        .glow-orb-2 {
+            position: fixed; top: 360px; right: -100px; width: 450px; height: 450px;
+            background: radial-gradient(circle, rgba(255, 71, 87, 0.14) 0%, transparent 70%);
+            border-radius: 50%; z-index: 0; pointer-events: none;
+        }
+
+        .navbar {
+            background: rgba(11, 11, 16, 0.92) !important;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky; top: 0; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 24px; gap: 12px;
+        }
+
+        .navbar .logo {
+            letter-spacing: 1.5px; font-weight: 900; font-size: 21px;
+            background: linear-gradient(135deg, #fff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-decoration: none; display: flex; align-items: center; gap: 8px;
+        }
+
+        .menu-toggle-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .menu-toggle-btn:hover {
+            background: rgba(99, 102, 241, 0.22);
+            border-color: var(--primary-color);
+        }
+
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 4, 8, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 1090;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        .drawer-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .right-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: min(300px, 84vw);
+            height: 100vh;
+            background: linear-gradient(180deg, #131624 0%, #090b12 100%);
+            border-left: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: -16px 0 44px rgba(0, 0, 0, 0.75);
+            z-index: 1100;
+            padding: 20px 16px;
+            box-sizing: border-box;
+            transform: translateX(100%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .right-drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            margin-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .drawer-brand {
+            font-size: 15px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .drawer-close-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+        .drawer-close-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .drawer-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            border-radius: 13px;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.2s ease;
+        }
+        .drawer-link:hover, .drawer-link.active {
+            background: rgba(99, 102, 241, 0.18);
+            border-color: rgba(99, 102, 241, 0.5);
+            color: #fff;
+        }
+
+        @media (max-width: 640px) {
+            .navbar { padding: 12px 16px; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 16px 18px;
+        }
+
+        @keyframes heroRiseIn {
+            0% {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-box {
+            background: linear-gradient(155deg, rgba(20, 26, 44, 0.92), rgba(10, 12, 20, 0.96));
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-radius: 22px;
+            padding: 26px 20px;
+            text-align: center;
+            margin-top: 10px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+        }
+
+        .hero-box h1 {
+            margin: 0 0 8px 0;
+            font-size: clamp(25px, 5vw, 35px);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: #fff;
+            opacity: 0;
+            animation: heroRiseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+        }
+
+        .hero-box h1 span {
+            background: linear-gradient(135deg, #38bdf8, #a5b4fc, #ff6b78);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-box p {
+            margin: 0 auto 18px auto;
+            max-width: 580px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #9ca3af;
+            opacity: 0;
+            animation: heroRiseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            opacity: 0;
+            animation: heroRiseIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+        }
+
+        .btn-live-cricket {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.01em;
+            background: linear-gradient(135deg, #ef4444, #e11d48);
+            box-shadow: 0 6px 18px rgba(225, 29, 72, 0.35);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+        }
+
+        .btn-more-cats {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.01em;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+        }
+
+        .btn-live-cricket:hover, .btn-more-cats:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
+        .btn-live-cricket:active, .btn-more-cats:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-box h1, .hero-box p, .hero-actions {
+                opacity: 1;
+                animation: none;
+                transform: none;
+            }
+        }
+
+        /* Categories & Live TV Sections */
+        .categories-section {
+            background: linear-gradient(180deg, rgba(15, 15, 22, 0.72) 0%, rgba(10, 10, 15, 0.95) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.24);
+            border-radius: 20px;
+            padding: 18px 20px;
+            margin: 20px 0 24px 0;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .cat-link-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+            text-decoration: none;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            word-break: break-word;
+        }
+        .cat-link-card:hover {
+            border-color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .tapmad-green-trigger {
+            width: 100%;
+            margin-top: 14px;
+            background: linear-gradient(135deg, #15803d, #22c55e);
+            border: 1px solid rgba(74, 222, 128, 0.55);
+            color: #ffffff;
+            box-shadow: 0 8px 22px rgba(34, 197, 94, 0.3);
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .tapmad-green-trigger:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
+        .live-tv-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Tapmad Match Selection Overlay Modal */
+        .tapmad-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(5, 6, 10, 0.84);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .tapmad-overlay.active {
+            display: flex;
+        }
+        .tapmad-modal {
+            width: 100%;
+            max-width: 520px;
+            max-height: 82vh;
+            background: linear-gradient(155deg, #161824, #0d0e15);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            border-radius: 20px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .tapmad-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(34, 197, 94, 0.08);
+        }
+        .tapmad-modal-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tapmad-close-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f3f4f6;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+        .tapmad-close-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+        .tapmad-modal-list {
+            padding: 14px 16px 18px 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .tapmad-match-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 14px;
+            padding: 13px 15px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+        .tapmad-match-item:hover {
+            background: rgba(34, 197, 94, 0.16);
+            border-color: #4ade80;
+            transform: translateX(2px);
+        }
+        .tapmad-play-badge {
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: #fff;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 6px 12px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Live Cricket Banner (Below Categories & Live TV) */
+        .live-cricket-banner {
+            background: linear-gradient(90deg, #ea580c, #ef4444);
+            color: #fff;
+            text-align: center;
+            padding: 13px 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            margin: 8px 0 14px 0;
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .live-count-pill {
+            background: rgba(0, 0, 0, 0.28);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .search-box {
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 11px 14px;
+            color: #fff;
+            font-size: 13.5px;
+            outline: none;
+            margin-bottom: 16px;
+        }
+        .search-box:focus { border-color: var(--primary-color); }
+
+        .cricket-live-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+            gap: 16px;
+        }
+
+        .cricket-match-card {
+            background: linear-gradient(145deg, rgba(26, 22, 34, 0.92), rgba(13, 13, 20, 0.98));
+            border: 1px solid rgba(255, 71, 87, 0.32);
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .cricket-match-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-color);
+            box-shadow: 0 12px 28px rgba(255, 71, 87, 0.22);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .live-badge {
+            background: #ef4444;
+            color: #fff;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .live-dot {
+            width: 7px; height: 7px;
+            background: #fff; border-radius: 50%;
+            animation: pulse 1.4s infinite;
+        }
+
+        .teams-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .team-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            width: 42%;
+            text-align: center;
+        }
+
+        .team-logo {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #181824;
+            border: 2px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .team-name {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #f3f4f6;
+            line-height: 1.25;
+        }
+
+        .vs-tag {
+            font-size: 11px;
+            font-weight: 800;
+            color: #a5b4fc;
+            background: rgba(99, 102, 241, 0.16);
+            padding: 4px 8px;
+            border-radius: 7px;
+        }
+
+        .card-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            font-size: 12px;
+        }
+
+        .site-footer {
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(180deg, #0a0a0f 0%, #030305 100%);
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+            padding: 28px 18px;
+            text-align: center;
+            color: #9ca3af;
+            font-size: 12.5px;
+        }
+
+        /* Always-visible Fixed Bottom Dock Bar */
+        .bottom-nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 62px;
+            background: rgba(10, 10, 16, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.75);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 9999;
+            transform: translate3d(0, 0, 0);
+            will-change: transform;
+            box-sizing: border-box;
+        }
+
+        .bottom-nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            color: #9ca3af;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 4px;
+            white-space: nowrap;
+        }
+        .bottom-nav-item i { font-size: 16px; }
+        .bottom-nav-item.active, .bottom-nav-item:hover { color: #fff; }
+        .bottom-nav-item.active i { color: #38bdf8; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-orb-1"></div>
+    <div class="glow-orb-2"></div>
+
+    <nav class="navbar">
+        <a href="/" class="logo"><i class="fa-solid fa-play" style="color: var(--primary-color); font-size: 18px;"></i> STREAMX</a>
+        <button type="button" class="menu-toggle-btn" id="openDrawerBtn" onclick="toggleRightDrawer(true)" aria-label="Open Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </nav>
+
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleRightDrawer(false)"></div>
+    <aside class="right-drawer" id="rightDrawer" aria-label="Navigation Menu">
+        <div class="drawer-header">
+            <span class="drawer-brand"><i class="fa-solid fa-compass" style="color: #818cf8;"></i> Menu</span>
+            <button type="button" class="drawer-close-btn" onclick="toggleRightDrawer(false)" aria-label="Close Menu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <a href="/" class="drawer-link active"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="/ranking.html" class="drawer-link"><i class="fa-solid fa-trophy"></i> Cricket Ranking</a>
+    </aside>
+
+    <div class="container">
+
+        <section class="hero-box">
+            <h1>Every Game <span>Live on Screen</span></h1>
+            <p>Live Cricket matches streaming now in HD with fast servers and live fan chat.</p>
+            <div class="hero-actions">
+                <a href="#categories" class="btn-more-cats"><i class="fa-solid fa-layer-group"></i> Categories</a>
+                <a href="#liveTvSection" class="btn-more-cats"><i class="fa-solid fa-tv"></i> Live TV</a>
+                <a href="#liveCricketSection" class="btn-live-cricket"><i class="fa-solid fa-circle-dot"></i> Live Cricket</a>
+            </div>
+        </section>
+
+        <!-- 1. Categories Section -->
+        <div class="categories-section" id="categories">
+            <h2 style="margin: 0; font-size: 17px; font-weight: 800; color: #fff;"><i class="fa-solid fa-layer-group" style="color: var(--primary-color);"></i> Categories</h2>
+            <div class="categories-grid">
+                <a href="/category/cricket" class="cat-link-card">🏏 Cricket</a>
+                <a href="/category/football" class="cat-link-card">⚽ Football</a>
+                <a href="/category/basketball" class="cat-link-card">🏀 Basketball</a>
+                <a href="/category/motorsports" class="cat-link-card">🏎️ Motorsports</a>
+                <a href="/category/boxing" class="cat-link-card">🥊 Boxing / UFC</a>
+                <a href="/category/hockey" class="cat-link-card">🏒 Hockey</a>
+            </div>
+        </div>
+
+        <!-- 2. Live TV Section (Single Green Tapmad Live Button -> Opens Overlay) -->
+        <div class="categories-section" id="liveTvSection">
+            <div class="live-tv-header">
+                <h2 style="margin: 0; font-size: 17px; font-weight: 800; color: #fff;">
+                    <i class="fa-solid fa-tv" style="color: #4ade80;"></i> Live TV
+                </h2>
+                <span class="live-count-pill" id="liveTvCount">Loading...</span>
+            </div>
+            <button type="button" id="openTapmadOverlayBtn" class="tapmad-green-trigger" onclick="openTapmadOverlay()">
+                <span><i class="fa-solid fa-satellite-dish"></i> Tapmad Live</span>
+                <span style="font-size: 12px; background: rgba(0, 0, 0, 0.25); padding: 4px 10px; border-radius: 999px;">
+                    Select Match <i class="fa-solid fa-chevron-right"></i>
+                </span>
+            </button>
+        </div>
+
+        <!-- Tapmad Match Selector Overlay -->
+        <div class="tapmad-overlay" id="tapmadOverlay" role="dialog" aria-modal="true" aria-labelledby="tapmadOverlayTitle">
+            <div class="tapmad-modal">
+                <div class="tapmad-modal-head">
+                    <h3 class="tapmad-modal-title" id="tapmadOverlayTitle">
+                        <i class="fa-solid fa-tv" style="color: #4ade80;"></i> Tapmad Live Matches
+                    </h3>
+                    <button type="button" class="tapmad-close-btn" onclick="closeTapmadOverlay()" aria-label="Close">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="tapmad-modal-list" id="tapmadOverlayList">
+                    <div style="text-align: center; color: #9ca3af; padding: 18px;">Loading Tapmad matches...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Live Cricket Matches Section -->
+        <div id="liveCricketSection" class="live-cricket-banner">
+            <span>🏏 Live Cricket Matches</span>
+            <span class="live-count-pill" id="liveCricketCount">0 Live</span>
+        </div>
+
+        <input type="text" id="cricketSearchInput" class="search-box" placeholder="Search live cricket matches..." oninput="renderLiveCricket()">
+
+        <div class="cricket-live-grid" id="liveCricketGrid">
+            <div class="cricket-match-card" style="text-align: center; color: #9ca3af;">Loading live cricket matches...</div>
+        </div>
+
+    </div>
+
+    <footer class="site-footer">
+        <p style="margin: 0;">&copy; 2026 StreamX. All rights reserved.</p>
+    </footer>
+
+    <nav class="bottom-nav-bar" aria-label="Bottom Navigation">
+        <a href="/" class="bottom-nav-item active"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="/category/cricket" class="bottom-nav-item"><i class="fa-solid fa-baseball-bat-ball"></i><span>Cricket</span></a>
+        <a href="/category/football" class="bottom-nav-item"><i class="fa-solid fa-futbol"></i><span>Football</span></a>
+        <a href="/category/basketball" class="bottom-nav-item"><i class="fa-solid fa-basketball"></i><span>Basketball</span></a>
+        <a href="/category/motorsports" class="bottom-nav-item"><i class="fa-solid fa-flag-checkered"></i><span>Motorsports</span></a>
+    </nav>
+
+    <script>
+        function toggleRightDrawer(open) {
+            const drawer = document.getElementById("rightDrawer");
+            const backdrop = document.getElementById("drawerBackdrop");
+            if (!drawer || !backdrop) return;
+            drawer.classList.toggle("open", Boolean(open));
+            backdrop.classList.toggle("open", Boolean(open));
+        }
+
+        const SPORTS_JSON_URL = "https://raw.githubusercontent.com/sm-monirulislam/Upcoming-and-Live-Sports-Data/refs/heads/main/Sports_data.json";
+        const FALLBACK_FLAG = "https://i.ibb.co/ymmmPBWw/1793782216727.jpg";
+
+        const TEAM_COUNTRY_CODES = {
+            "india": "in", "new zealand": "nz", "sri lanka": "lk", "australia": "au",
+            "england": "gb-eng", "pakistan": "pk", "south africa": "za", "bangladesh": "bd",
+            "afghanistan": "af", "west indies": "jm", "ireland": "ie", "zimbabwe": "zw",
+            "netherlands": "nl", "scotland": "gb-sct", "nepal": "np", "uae": "ae",
+            "oman": "om", "usa": "us", "canada": "ca", "namibia": "na", "kenya": "ke"
+        };
+
+        function escapeAttr(val) {
+            return String(val || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function getFlagUrlByTeamName(teamName) {
+            if (!teamName) return null;
+            const n = teamName.trim().toLowerCase();
+            if (TEAM_COUNTRY_CODES[n]) return `https://flagcdn.com/w80/${TEAM_COUNTRY_CODES[n]}.png`;
+            for (const [k, code] of Object.entries(TEAM_COUNTRY_CODES)) {
+                if (n.includes(k)) return `https://flagcdn.com/w80/${code}.png`;
+            }
+            return null;
+        }
+
+        function buildTeamLogoCandidates(rawUrl, teamName) {
+            const list = [];
+            const flag = getFlagUrlByTeamName(teamName);
+            if (flag) list.push(flag);
+            if (rawUrl && rawUrl.trim()) {
+                const clean = rawUrl.trim().replace(/^http:\/\//i, 'https://');
+                if (clean.includes('img.sofascore.com')) {
+                    list.push(`/img-proxy?url=${encodeURIComponent(clean)}`);
+                    list.push(`https://wsrv.nl/?url=${encodeURIComponent(clean)}&w=80&h=80&fit=cover`);
+                }
+                list.push(clean);
+            }
+            list.push(FALLBACK_FLAG);
+            return list;
+        }
+
+        function handleLogoError(imgEl) {
+            const raw = imgEl.getAttribute('data-cands');
+            let idx = parseInt(imgEl.getAttribute('data-idx') || '0', 10);
+            try {
+                const arr = JSON.parse(decodeURIComponent(raw));
+                idx += 1;
+                if (idx < arr.length) {
+                    imgEl.setAttribute('data-idx', String(idx));
+                    imgEl.src = arr[idx];
+                    return;
+                }
+            } catch (e) {}
+            imgEl.onerror = null;
+            imgEl.src = FALLBACK_FLAG;
+        }
+
+        function logoHtml(rawUrl, teamName) {
+            const cands = buildTeamLogoCandidates(rawUrl, teamName);
+            const enc = encodeURIComponent(JSON.stringify(cands));
+            return `<img src="${cands[0]}" alt="${escapeAttr(teamName)}" class="team-logo" referrerpolicy="no-referrer" data-cands="${enc}" data-idx="0" onerror="handleLogoError(this)">`;
+        }
+
+        let tapmadChannelsCache = [];
+
+        function renderTapmadOverlayList(list) {
+            const listEl = document.getElementById('tapmadOverlayList');
+            if (!listEl) return;
+
+            if (!Array.isArray(list) || list.length === 0) {
+                listEl.innerHTML = `<div style="text-align: center; color: #9ca3af; padding: 18px;">No Tapmad matches available right now.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = list.map(ch => {
+                const title = ch.name || 'Tapmad Match';
+                const params = new URLSearchParams({
+                    tv: '1',
+                    id: ch.id || 'tv-channel',
+                    title
+                });
+                return `
+                    <a href="/match?${params.toString()}" class="tapmad-match-item">
+                        <span>📺 ${escapeAttr(title)}</span>
+                        <span class="tapmad-play-badge"><i class="fa-solid fa-play"></i> Watch</span>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        function openTapmadOverlay() {
+            const overlay = document.getElementById('tapmadOverlay');
+            if (!overlay) return;
+            overlay.classList.add('active');
+            renderTapmadOverlayList(tapmadChannelsCache);
+            loadLiveTvChannels(true);
+        }
+
+        function closeTapmadOverlay() {
+            const overlay = document.getElementById('tapmadOverlay');
+            if (overlay) overlay.classList.remove('active');
+        }
+
+        document.addEventListener('click', (e) => {
+            const overlay = document.getElementById('tapmadOverlay');
+            if (overlay && overlay.classList.contains('active') && e.target === overlay) {
+                closeTapmadOverlay();
+            }
+        });
+
+        async function loadLiveTvChannels(refreshOverlay = false) {
+            const countEl = document.getElementById('liveTvCount');
+            try {
+                const res = await fetch(`/api/tapmad-playlist?t=${Date.now()}`, { cache: 'no-store' });
+                const data = await res.json();
+                const list = Array.isArray(data.channels) ? data.channels : [];
+                tapmadChannelsCache = list;
+
+                if (countEl) {
+                    countEl.innerText = list.length > 0 ? `${list.length} Live` : '0 Live';
+                }
+
+                if (refreshOverlay) {
+                    renderTapmadOverlayList(list);
+                }
+            } catch (e) {
+                if (countEl) countEl.innerText = '0 Live';
+                if (refreshOverlay) {
+                    renderTapmadOverlayList([]);
+                }
+            }
+        }
+
+        let liveCricketMatches = [];
+
+        function renderLiveCricket() {
+            const q = (document.getElementById('cricketSearchInput').value || '').toLowerCase().trim();
+            const list = liveCricketMatches.filter(m => {
+                if (!q) return true;
+                return (
+                    m.title.toLowerCase().includes(q) ||
+                    m.teamA.toLowerCase().includes(q) ||
+                    m.teamB.toLowerCase().includes(q) ||
+                    m.eventName.toLowerCase().includes(q)
+                );
+            });
+
+            document.getElementById('liveCricketCount').innerText = `${list.length} Live`;
+            const grid = document.getElementById('liveCricketGrid');
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="cricket-match-card" style="grid-column: 1/-1; text-align: center; color: #9ca3af;">No live cricket matches right now.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(m => `
+                <div class="cricket-match-card" data-match-id="${escapeAttr(m.id)}" data-match-title="${escapeAttr(m.title)}">
+                    <div class="card-top">
+                        <span class="live-badge"><span class="live-dot"></span> LIVE NOW</span>
+                        <span style="font-size: 11px; color: #9ca3af; font-weight: 600;">${escapeAttr(m.eventName)}</span>
+                    </div>
+                    <div class="teams-row">
+                        <div class="team-col">
+                            ${logoHtml(m.flagA, m.teamA)}
+                            <span class="team-name">${escapeAttr(m.teamA)}</span>
+                        </div>
+                        <span class="vs-tag">VS</span>
+                        <div class="team-col">
+                            ${logoHtml(m.flagB, m.teamB)}
+                            <span class="team-name">${escapeAttr(m.teamB)}</span>
+                        </div>
+                    </div>
+                    <div class="card-foot">
+                        <span style="color: #ff6b78; font-weight: 700;"><i class="fa-solid fa-play-circle"></i> Watch Live</span>
+                        <span style="color: #9ca3af;">${m.streamsCount > 0 ? `${m.streamsCount} Servers` : 'HD Feed'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.addEventListener('click', (e) => {
+            const card = e.target.closest('.cricket-match-card[data-match-id]');
+            if (!card) return;
+            const rawId = card.getAttribute('data-match-id') || '';
+            const rawTitle = card.getAttribute('data-match-title') || '';
+            const safeId = encodeURIComponent(rawId);
+            const safeTitle = encodeURIComponent(rawTitle);
+            window.location.href = `/match?id=${safeId}&title=${safeTitle}`;
+        });
+
+        async function loadLiveCricketMatches() {
+            try {
+                const res = await fetch(`${SPORTS_JSON_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error('Feed error');
+                const data = await res.json();
+                const all = Array.isArray(data.matches) ? data.matches : [];
+
+                liveCricketMatches = all
+                    .map((m, idx) => ({ m, idx }))
+                    .filter(({ m }) => {
+                        const cat = (m.Category || '').trim().toLowerCase();
+                        const status = (m.status || '').trim().toUpperCase();
+                        return cat === 'cricket' && status === 'LIVE';
+                    })
+                    .map(({ m, idx }) => {
+                        const info = m.eventInfo || {};
+                        const teamA = info.teamA || m.event_name || 'Team A';
+                        const teamB = info.teamB || 'Team B';
+                        const title = m.event_name || `${teamA} Vs ${teamB}`;
+                        const rawSlug = `cricket-${idx}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+                        return {
+                            id: rawSlug,
+                            title,
+                            teamA,
+                            teamB,
+                            flagA: info.teamAFlag || '',
+                            flagB: info.teamBFlag || '',
+                            eventName: info.eventName || 'Cricket',
+                            streamsCount: Array.isArray(m.streams) ? m.streams.filter(s => s && s.stream_url).length : 0
+                        };
+                    });
+
+                renderLiveCricket();
+            } catch (e) {
+                document.getElementById('liveCricketGrid').innerHTML = `<div class="cricket-match-card" style="grid-column: 1/-1; text-align: center; color: #9ca3af;">Unable to load live cricket matches right now.</div>`;
+            }
+        }
+
+        loadLiveTvChannels();
+        loadLiveCricketMatches();
+        setInterval(loadLiveTvChannels, 120000);
+        setInterval(loadLiveCricketMatches, 120000);
+    </script>
+</body>
+</html>

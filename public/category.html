@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matches - StreamX</title>
+    <!-- Open Graph / Social Media Meta Tags -->
+    <meta property="og:title" content="StreamX - Ultimate Live Sports Experience">
+    <meta property="og:description" content="Stream your favorite cricket and football matches in high definition with live interactive chats and real-time community engagement.">
+    <meta property="og:image" content="https://i.ibb.co/ymmmPBWw/1793782216727.jpg">
+    <meta property="og:url" content="https://www.streamx.website/">
+    <meta property="og:type" content="website">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="StreamX - Ultimate Live Sports Experience">
+    <meta name="twitter:description" content="Stream your favorite cricket and football matches in high definition with live interactive chats.">
+    <meta name="twitter:image" content="https://i.ibb.co/ymmmPBWw/1793782216727.jpg">
+
+    <link rel="icon" type="image/jpeg" href="https://i.ibb.co/ymmmPBWw/1793782216727.jpg">
+    <link rel="shortcut icon" type="image/jpeg" href="https://i.ibb.co/ymmmPBWw/1793782216727.jpg">
+    <link rel="apple-touch-icon" href="https://i.ibb.co/ymmmPBWw/1793782216727.jpg">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent-color: #ff4757;
+            --accent-glow: rgba(255, 71, 87, 0.4);
+            --bg-dark: #07070a;
+            --card-bg: rgba(20, 20, 28, 0.82);
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: #1f1f28; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-color); }
+
+        html, body {
+            background-color: var(--bg-dark);
+            color: #f3f4f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            padding-bottom: 84px;
+            overflow-x: clip;
+        }
+
+        .glow-orb-1 {
+            position: fixed; top: -100px; left: -100px; width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.16) 0%, transparent 70%);
+            border-radius: 50%; z-index: 0; pointer-events: none;
+        }
+        .glow-orb-2 {
+            position: fixed; top: 360px; right: -100px; width: 450px; height: 450px;
+            background: radial-gradient(circle, rgba(255, 71, 87, 0.14) 0%, transparent 70%);
+            border-radius: 50%; z-index: 0; pointer-events: none;
+        }
+
+        .navbar {
+            background: rgba(11, 11, 16, 0.92) !important;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky; top: 0; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 24px; gap: 12px;
+        }
+
+        .navbar .logo {
+            letter-spacing: 1.5px; font-weight: 900; font-size: 21px;
+            background: linear-gradient(135deg, #fff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-decoration: none; display: flex; align-items: center; gap: 8px;
+        }
+
+        .nav-links {
+            list-style: none; display: flex; gap: 18px; margin: 0; padding: 0; align-items: center;
+        }
+
+        .nav-links a {
+            color: #cbd5e1; text-decoration: none; font-weight: 600; font-size: 14px;
+            display: flex; align-items: center; gap: 6px; transition: color 0.2s ease;
+        }
+        .nav-links a:hover { color: #fff; }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 16px 18px;
+        }
+
+        /* Top Live Scores Horizontal Section (Cricket Only) */
+        .top-live-scores-section {
+            display: none;
+            margin: 8px 0 20px 0;
+        }
+        .top-live-scores-section.visible {
+            display: block;
+        }
+
+        .top-scores-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+
+        .top-scores-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #f8fafc;
+            letter-spacing: 0.2px;
+            margin: 0;
+        }
+
+        .live-scores-scroll-row {
+            display: flex;
+            flex-direction: row;
+            gap: 14px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .cb-score-card {
+            position: relative;
+            min-width: 278px;
+            max-width: 292px;
+            flex-shrink: 0;
+            background: linear-gradient(160deg, rgba(22, 27, 42, 0.96), rgba(13, 16, 26, 0.98));
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 14px;
+            padding: 13px 15px 16px 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .cb-score-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(251, 146, 60, 0.65);
+        }
+
+        .cb-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 11px;
+        }
+
+        .cb-series-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #e2e8f0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 155px;
+        }
+
+        .cb-match-desc {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #fb923c;
+            background: rgba(249, 115, 22, 0.14);
+            border: 1px solid rgba(251, 146, 60, 0.35);
+            padding: 2px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            flex-shrink: 0;
+        }
+
+        .cb-match-desc.result-tag {
+            color: #93c5fd;
+            background: rgba(59, 130, 246, 0.16);
+            border-color: rgba(96, 165, 250, 0.38);
+        }
+
+        .cb-team-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .cb-team-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .cb-team-flag {
+            width: 24px;
+            height: 16px;
+            border-radius: 3px;
+            object-fit: cover;
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            flex-shrink: 0;
+        }
+
+        .cb-team-code {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+        }
+
+        .cb-team-score {
+            font-size: 13px;
+            font-weight: 800;
+            color: #f8fafc;
+            white-space: nowrap;
+            text-align: right;
+        }
+
+        .cb-status-text {
+            margin-top: 8px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #cbd5e1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cb-bottom-bar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3.5px;
+            background: linear-gradient(90deg, #f97316, #fb923c);
+        }
+
+        .cb-bottom-bar.completed-bar {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+        }
+
+        .category-hero-banner {
+            background: linear-gradient(90deg, #ea580c, #ef4444);
+            color: #fff;
+            text-align: center;
+            padding: 15px 18px;
+            border-radius: 14px;
+            font-size: clamp(17px, 3.5vw, 22px);
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            margin: 12px 0 18px 0;
+            box-shadow: 0 10px 26px rgba(239, 68, 68, 0.3);
+            text-transform: uppercase;
+        }
+
+        .controls-panel {
+            background: linear-gradient(155deg, rgba(20, 26, 44, 0.88), rgba(10, 12, 20, 0.95));
+            border: 1px solid rgba(99, 102, 241, 0.22);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 22px;
+        }
+
+        .status-tabs-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .status-tab-btn {
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .status-tab-btn.active-live {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+        }
+
+        .status-tab-btn.active-upcoming {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #fff;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        .search-input {
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 11px 14px;
+            color: #fff;
+            font-size: 13.5px;
+            outline: none;
+        }
+        .search-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .group-heading {
+            font-size: 18px;
+            font-weight: 800;
+            color: #fff;
+            margin: 26px 0 14px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .group-heading-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -400px 0; }
+            100% { background-position: 400px 0; }
+        }
+
+        .skeleton-card {
+            background: linear-gradient(90deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 100%);
+            background-size: 800px 100%;
+            animation: shimmer 1.5s infinite linear;
+            border-radius: 16px;
+            height: 190px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* 1. LIVE MATCHES (Vertical Scroll Grid) */
+        .live-vertical-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+            gap: 16px;
+        }
+
+        .live-v-card {
+            background: linear-gradient(145deg, rgba(26, 22, 34, 0.92), rgba(13, 13, 20, 0.98));
+            border: 1px solid rgba(255, 71, 87, 0.34);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            cursor: pointer;
+        }
+
+        .live-v-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-color);
+            box-shadow: 0 14px 30px rgba(255, 71, 87, 0.24);
+        }
+
+        /* 2. UPCOMING MATCHES BELOW LIVE (Horizontal Scroll Row with Team Flags) */
+        .upcoming-horizontal-row {
+            display: flex;
+            flex-direction: row;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 14px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .upcoming-horizontal-row .skeleton-card {
+            min-width: 295px;
+            flex-shrink: 0;
+        }
+
+        .upcoming-h-card {
+            min-width: 295px;
+            max-width: 315px;
+            flex-shrink: 0;
+            background: linear-gradient(145deg, rgba(20, 22, 34, 0.92), rgba(11, 12, 18, 0.98));
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .upcoming-h-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary-color);
+        }
+
+        .card-top-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .tournament-label {
+            font-size: 11px;
+            color: #9ca3af;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 170px;
+        }
+
+        .teams-flag-stage {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .flag-team-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            width: 42%;
+            text-align: center;
+        }
+
+        .team-flag-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #181824;
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .team-flag-name {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #f3f4f6;
+            line-height: 1.25;
+            word-break: break-word;
+        }
+
+        .vs-badge {
+            background: rgba(99, 102, 241, 0.16);
+            color: #a5b4fc;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 7px;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            flex-shrink: 0;
+        }
+
+        .card-bottom-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        .notif-bell {
+            background: rgba(20, 20, 28, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #9ca3af;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .notif-bell:hover {
+            background: rgba(99, 102, 241, 0.25);
+            color: #fff;
+            border-color: var(--primary-color);
+        }
+        .notif-bell.active {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        .live-badge {
+            background: #ef4444;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            background: white;
+            border-radius: 50%;
+            animation: pulse 1.4s infinite;
+        }
+
+        .upcoming-badge {
+            background: rgba(99, 102, 241, 0.18);
+            color: #a5b4fc;
+            padding: 4px 10px;
+            font-size: 10.5px;
+            font-weight: 700;
+            border-radius: 999px;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Always-visible Fixed Bottom Dock Bar */
+        .bottom-nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 62px;
+            background: rgba(10, 10, 16, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.75);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 9999;
+            transform: translate3d(0, 0, 0);
+            will-change: transform;
+            box-sizing: border-box;
+        }
+
+        .bottom-nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            color: #9ca3af;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 4px;
+            white-space: nowrap;
+        }
+        .bottom-nav-item i { font-size: 16px; }
+        .bottom-nav-item.active, .bottom-nav-item:hover { color: #fff; }
+        .bottom-nav-item.active i { color: #38bdf8; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-orb-1"></div>
+    <div class="glow-orb-2"></div>
+
+    <nav class="navbar">
+        <a href="/" class="logo"><i class="fa-solid fa-play" style="color: var(--primary-color); font-size: 18px;"></i> STREAMX</a>
+        <ul class="nav-links">
+            <li><a href="/"><i class="fa-solid fa-house"></i> Home</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+
+        <!-- Top Live Scores Horizontal Row (Cricket Category Only) -->
+        <section class="top-live-scores-section" id="topLiveScoresSection">
+            <div class="top-scores-header">
+                <h2 class="top-scores-title">Live Scores</h2>
+                <span style="font-size: 11.5px; color: #94a3b8; font-weight: 600;" id="topLiveScoresCount"></span>
+            </div>
+            <div class="live-scores-scroll-row" id="liveScoresRow"></div>
+        </section>
+
+        <div class="category-hero-banner" id="categoryTitle">MATCHES</div>
+
+        <div class="controls-panel">
+            <div class="status-tabs-row">
+                <button type="button" class="status-tab-btn active-live" id="tabAllBtn" onclick="setStatusView('ALL')">All (<span id="allCountNum">0</span>)</button>
+                <button type="button" class="status-tab-btn" id="tabLiveBtn" onclick="setStatusView('LIVE')">Live (<span id="liveCountNum">0</span>)</button>
+                <button type="button" class="status-tab-btn" id="tabUpcomingBtn" onclick="setStatusView('UPCOMING')">Upcoming (<span id="upcomingCountNum">0</span>)</button>
+            </div>
+            <input type="text" id="searchInput" class="search-input" placeholder="Search matches..." oninput="filterMatches()">
+        </div>
+
+        <!-- 1. LIVE MATCHES (Scrolls Down Vertically) -->
+        <div id="liveSection">
+            <div class="group-heading">
+                <div class="group-heading-left">
+                    <i class="fa-solid fa-fire" style="color: var(--accent-color);"></i> Live Matches
+                </div>
+                <span style="font-size: 12px; color: #ff6b78; font-weight: 700;" id="liveSubCount"></span>
+            </div>
+            <div class="live-vertical-grid" id="liveMatchesGrid">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+        </div>
+
+        <!-- 2. UPCOMING MATCHES BELOW LIVE (Scrolls Horizontally with Team Flags) -->
+        <div id="upcomingSection" style="margin-top: 34px;">
+            <div class="group-heading">
+                <div class="group-heading-left">
+                    <i class="fa-solid fa-calendar-days" style="color: var(--primary-color);"></i> Upcoming Matches
+                </div>
+                <span style="font-size: 12px; color: #9ca3af; font-weight: 600;" id="upcomingSubCount">Scroll horizontally &rarr;</span>
+            </div>
+            <div class="upcoming-horizontal-row" id="upcomingMatchesGrid">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav-bar" aria-label="Bottom Navigation">
+        <a href="/" class="bottom-nav-item" id="navHome"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="/category/cricket" class="bottom-nav-item" id="navCricket"><i class="fa-solid fa-baseball-bat-ball"></i><span>Cricket</span></a>
+        <a href="/category/football" class="bottom-nav-item" id="navFootball"><i class="fa-solid fa-futbol"></i><span>Football</span></a>
+        <a href="/category/basketball" class="bottom-nav-item" id="navBasketball"><i class="fa-solid fa-basketball"></i><span>Basketball</span></a>
+        <a href="/category/motorsports" class="bottom-nav-item" id="navMotorsports"><i class="fa-solid fa-flag-checkered"></i><span>Motorsports</span></a>
+    </nav>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const SPORTS_JSON_URL = "https://raw.githubusercontent.com/sm-monirulislam/Upcoming-and-Live-Sports-Data/refs/heads/main/Sports_data.json";
+        const CRICBUZZ_LIVE_API = "/api/cricbuzz-live";
+        const CRICBUZZ_DIRECT_FALLBACK = "https://cricbuzz-scraper-kkkw.onrender.com/matches/live";
+        const FALLBACK_FLAG = "https://i.ibb.co/ymmmPBWw/1793782216727.jpg";
+
+        const TEAM_COUNTRY_CODES = {
+            "india": "in", "ind": "in",
+            "new zealand": "nz", "nz": "nz",
+            "sri lanka": "lk", "sl": "lk",
+            "australia": "au", "aus": "au",
+            "england": "gb-eng", "eng": "gb-eng",
+            "pakistan": "pk", "pak": "pk",
+            "south africa": "za", "sa": "za", "rsa": "za",
+            "bangladesh": "bd", "ban": "bd",
+            "afghanistan": "af", "afg": "af",
+            "west indies": "jm", "wi": "jm",
+            "ireland": "ie", "ire": "ie",
+            "zimbabwe": "zw", "zim": "zw",
+            "netherlands": "nl", "ned": "nl",
+            "scotland": "gb-sct", "sco": "gb-sct",
+            "nepal": "np", "nep": "np",
+            "uae": "ae", "united arab emirates": "ae",
+            "oman": "om",
+            "usa": "us", "united states": "us",
+            "canada": "ca", "can": "ca",
+            "namibia": "na", "nam": "na",
+            "kenya": "ke",
+            "haryana": "in", "har": "in",
+            "railways": "in", "rlys": "in",
+            "argentina": "ar", "brazil": "br", "france": "fr", "germany": "de",
+            "spain": "es", "portugal": "pt", "italy": "it", "japan": "jp",
+            "south korea": "kr", "china": "cn"
+        };
+
+        function escapeAttr(val) {
+            return String(val || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function getFlagUrlByTeamName(teamName) {
+            if (!teamName) return null;
+            const normalized = teamName.trim().toLowerCase();
+            if (TEAM_COUNTRY_CODES[normalized]) {
+                return `https://flagcdn.com/w80/${TEAM_COUNTRY_CODES[normalized]}.png`;
+            }
+            for (const [key, code] of Object.entries(TEAM_COUNTRY_CODES)) {
+                if (normalized === key || normalized.includes(key)) {
+                    return `https://flagcdn.com/w80/${code}.png`;
+                }
+            }
+            return null;
+        }
+
+        function getFlagCandidateList(rawUrl, teamName) {
+            const candidates = [];
+            const countryFlag = getFlagUrlByTeamName(teamName);
+            if (countryFlag) candidates.push(countryFlag);
+
+            if (rawUrl && rawUrl.trim() !== "") {
+                const cleanRaw = rawUrl.trim().replace(/^http:\/\//i, 'https://');
+                if (cleanRaw.includes('img.sofascore.com') || cleanRaw.includes('static.cricbuzz.com')) {
+                    candidates.push(`/img-proxy?url=${encodeURIComponent(cleanRaw)}`);
+                    candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(cleanRaw)}&w=80&h=80&fit=cover`);
+                }
+                candidates.push(cleanRaw);
+            }
+
+            candidates.push(FALLBACK_FLAG);
+            return candidates;
+        }
+
+        function handleFlagError(imgEl) {
+            const listAttr = imgEl.getAttribute('data-candidates');
+            let idx = parseInt(imgEl.getAttribute('data-cand-idx') || '0', 10);
+            if (!listAttr) {
+                imgEl.onerror = null;
+                imgEl.src = FALLBACK_FLAG;
+                return;
+            }
+            try {
+                const list = JSON.parse(decodeURIComponent(listAttr));
+                idx += 1;
+                if (idx < list.length) {
+                    imgEl.setAttribute('data-cand-idx', String(idx));
+                    imgEl.src = list[idx];
+                } else {
+                    imgEl.onerror = null;
+                    imgEl.src = FALLBACK_FLAG;
+                }
+            } catch (e) {
+                imgEl.onerror = null;
+                imgEl.src = FALLBACK_FLAG;
+            }
+        }
+
+        function renderTeamFlagImg(rawUrl, teamName, altText, className = 'team-flag-avatar') {
+            const candidates = getFlagCandidateList(rawUrl, teamName);
+            const primarySrc = candidates[0] || FALLBACK_FLAG;
+            const encodedList = encodeURIComponent(JSON.stringify(candidates));
+            return `<img src="${primarySrc}" alt="${escapeAttr(altText)}" class="${className}" referrerpolicy="no-referrer" data-candidates="${encodedList}" data-cand-idx="0" onerror="handleFlagError(this)">`;
+        }
+
+        let socket = null;
+        try {
+            if (typeof io === "function") {
+                socket = io();
+            }
+        } catch (e) {}
+
+        const pathSegments = decodeURIComponent(window.location.pathname).split('/').filter(Boolean);
+        const catIndex = pathSegments.indexOf('category');
+        const rawCat = catIndex !== -1 && pathSegments[catIndex + 1]
+            ? pathSegments[catIndex + 1]
+            : (new URLSearchParams(window.location.search).get('cat') || 'cricket');
+
+        const cat = rawCat.replace(/-/g, ' ').trim().toLowerCase();
+
+        document.getElementById('categoryTitle').innerText = `${cat.toUpperCase()} MATCHES`;
+
+        const navMap = {
+            "cricket": "navCricket",
+            "football": "navFootball",
+            "basketball": "navBasketball",
+            "motorsports": "navMotorsports"
+        };
+        if (navMap[cat]) {
+            const activeEl = document.getElementById(navMap[cat]);
+            if (activeEl) activeEl.classList.add('active');
+        }
+
+        let categoryMatchesData = [];
+        let activeStatusView = 'ALL';
+        let cricbuzzMatchesFlat = [];
+
+        function normalizeTeamKey(str) {
+            return String(str || '')
+                .toLowerCase()
+                .replace(/\b(xi|women|u19|a|team)\b/g, '')
+                .replace(/[^a-z0-9]+/g, ' ')
+                .trim();
+        }
+
+        function formatCbTeamScore(teamObj) {
+            const inns = Array.isArray(teamObj && teamObj.innings) ? teamObj.innings : [];
+            if (inns.length === 0) return '';
+            return inns
+                .map(inn => {
+                    const r = inn.runs ?? 0;
+                    const w = inn.wickets ?? 0;
+                    const o = inn.overs !== undefined && inn.overs !== null ? ` (${inn.overs})` : '';
+                    const dec = inn.is_declared ? 'd' : '';
+                    return `${r}/${w}${dec}${o}`;
+                })
+                .join(' & ');
+        }
+
+        function getScoreCardStateInfo(mt) {
+            const catStatus = String((mt && mt.status_category) || '').trim().toLowerCase();
+            const stateStr = String((mt && mt.state) || '').trim().toLowerCase();
+            const statusStr = String((mt && mt.status) || '').trim().toLowerCase();
+
+            const endedByCat = ['complete', 'completed', 'result', 'ended'].includes(catStatus);
+            const endedByState = /complete|completed|result|ended|stumps|abandoned|no result|draw/.test(stateStr);
+            const endedByStatus = /\bwon by\b|\bmatch drawn\b|\bmatch tied\b|\bno result\b|\babandoned\b/.test(statusStr);
+
+            if (endedByCat || endedByState || endedByStatus) {
+                return { badgeText: 'ENDED', isEnded: true };
+            }
+
+            const liveByCat = catStatus === 'live';
+            const liveByState = /progress|live|in play/.test(stateStr);
+            if (liveByCat || liveByState) {
+                return { badgeText: '● LIVE', isEnded: false };
+            }
+
+            const fallbackLabel = String((mt && (mt.state || mt.description || mt.format)) || 'LIVE').trim().toUpperCase();
+            return { badgeText: fallbackLabel, isEnded: false };
+        }
+
+        function parseTimestampMs(raw) {
+            if (raw === undefined || raw === null || raw === '') return 0;
+            if (typeof raw === 'number' && Number.isFinite(raw)) {
+                return raw < 1e12 ? raw * 1000 : raw;
+            }
+            const str = String(raw).trim();
+            if (/^\d+$/.test(str)) {
+                const num = Number(str);
+                return num < 1e12 ? num * 1000 : num;
+            }
+            const parsed = Date.parse(str);
+            return Number.isNaN(parsed) ? 0 : parsed;
+        }
+
+        function getEndedSortScore(mt) {
+            const candidates = [
+                mt.end_time, mt.endTime, mt.completed_at, mt.completedAt,
+                mt.updated_at, mt.updatedAt, mt.start_time, mt.startTime,
+                mt.match_start_time, mt.timestamp
+            ];
+            for (const val of candidates) {
+                const ts = parseTimestampMs(val);
+                if (ts > 0) return ts;
+            }
+            const idNum = Number(String(mt.id || '').replace(/\D/g, ''));
+            if (Number.isFinite(idNum) && idNum > 0) return idNum;
+            return 0;
+        }
+
+        function sortLiveAndRecentEnded(matchesList) {
+            const liveItems = [];
+            const endedItems = [];
+
+            matchesList.forEach((mt, origIdx) => {
+                const stateInfo = getScoreCardStateInfo(mt);
+                const enriched = { ...mt, _stateInfo: stateInfo, _origIdx: origIdx };
+                if (stateInfo.isEnded) {
+                    endedItems.push(enriched);
+                } else {
+                    liveItems.push(enriched);
+                }
+            });
+
+            liveItems.sort((a, b) => a._origIdx - b._origIdx);
+
+            endedItems.sort((a, b) => {
+                const scoreA = getEndedSortScore(a);
+                const scoreB = getEndedSortScore(b);
+                if (scoreA !== scoreB) return scoreB - scoreA;
+                return a._origIdx - b._origIdx;
+            });
+
+            return {
+                sortedAll: [...liveItems, ...endedItems],
+                liveCount: liveItems.length,
+                endedCount: endedItems.length
+            };
+        }
+
+        function findMatchingStreamMatchForCb(cbMatch) {
+            const t1Name = normalizeTeamKey(cbMatch.team1 && cbMatch.team1.name);
+            const t1Short = normalizeTeamKey(cbMatch.team1 && cbMatch.team1.short_name);
+            const t2Name = normalizeTeamKey(cbMatch.team2 && cbMatch.team2.name);
+            const t2Short = normalizeTeamKey(cbMatch.team2 && cbMatch.team2.short_name);
+
+            return categoryMatchesData.find(m => {
+                const aKey = normalizeTeamKey(m.team1);
+                const bKey = normalizeTeamKey(m.team2);
+                if (!aKey || !bKey) return false;
+                const f = (t1Name.includes(aKey) || aKey.includes(t1Name) || (t1Short && t1Short === aKey)) &&
+                          (t2Name.includes(bKey) || bKey.includes(t2Name) || (t2Short && t2Short === bKey));
+                const r = (t1Name.includes(bKey) || bKey.includes(t1Name) || (t1Short && t1Short === bKey)) &&
+                          (t2Name.includes(aKey) || aKey.includes(t2Name) || (t2Short && t2Short === aKey));
+                return f || r;
+            }) || null;
+        }
+
+        function renderTopLiveScoresRow() {
+            const sectionEl = document.getElementById('topLiveScoresSection');
+            const rowEl = document.getElementById('liveScoresRow');
+            const countEl = document.getElementById('topLiveScoresCount');
+
+            if (cat !== 'cricket') {
+                sectionEl.classList.remove('visible');
+                return;
+            }
+
+            sectionEl.classList.add('visible');
+
+            if (!Array.isArray(cricbuzzMatchesFlat) || cricbuzzMatchesFlat.length === 0) {
+                if (countEl) countEl.innerText = '';
+                rowEl.innerHTML = `
+                    <div class="cb-score-card" style="min-width: 260px; color: #94a3b8; font-size: 12.5px;">
+                        Loading live cricket scores...
+                        <div class="cb-bottom-bar"></div>
+                    </div>
+                `;
+                return;
+            }
+
+            const { sortedAll, liveCount, endedCount } = sortLiveAndRecentEnded(cricbuzzMatchesFlat);
+            if (countEl) {
+                countEl.innerText = endedCount > 0 ? `${liveCount} Live · ${endedCount} Ended` : `${liveCount} Live`;
+            }
+
+            rowEl.innerHTML = sortedAll.map(mt => {
+                const seriesTitle = (mt.series && mt.series.name) || mt.description || 'Cricket';
+                const stateInfo = mt._stateInfo || getScoreCardStateInfo(mt);
+                const isEnded = stateInfo.isEnded;
+                const rightBadge = stateInfo.badgeText;
+
+                const t1 = mt.team1 || {};
+                const t2 = mt.team2 || {};
+                const t1Code = t1.short_name || t1.name || 'T1';
+                const t2Code = t2.short_name || t2.name || 'T2';
+                const t1Score = formatCbTeamScore(t1);
+                const t2Score = formatCbTeamScore(t2);
+                const statusLine = mt.status || mt.state || '';
+                const matchedStream = findMatchingStreamMatchForCb(mt);
+
+                return `
+                    <div class="cb-score-card"
+                         data-cb-id="${escapeAttr(mt.id || '')}"
+                         data-stream-id="${escapeAttr(matchedStream ? matchedStream.id : '')}"
+                         data-stream-title="${escapeAttr(matchedStream ? matchedStream.title : '')}">
+                        <div class="cb-card-top">
+                            <span class="cb-series-name" title="${escapeAttr(seriesTitle)}">${escapeAttr(seriesTitle)}</span>
+                            <span class="cb-match-desc ${isEnded ? 'result-tag' : ''}">${escapeAttr(rightBadge)}</span>
+                        </div>
+
+                        <div class="cb-team-row">
+                            <div class="cb-team-left">
+                                ${renderTeamFlagImg(t1.flag, t1.name || t1Code, t1Code, 'cb-team-flag')}
+                                <span class="cb-team-code">${escapeAttr(t1Code)}</span>
+                            </div>
+                            <span class="cb-team-score">${escapeAttr(t1Score)}</span>
+                        </div>
+
+                        <div class="cb-team-row">
+                            <div class="cb-team-left">
+                                ${renderTeamFlagImg(t2.flag, t2.name || t2Code, t2Code, 'cb-team-flag')}
+                                <span class="cb-team-code">${escapeAttr(t2Code)}</span>
+                            </div>
+                            <span class="cb-team-score">${escapeAttr(t2Score)}</span>
+                        </div>
+
+                        ${statusLine ? `<div class="cb-status-text" title="${escapeAttr(statusLine)}">${escapeAttr(statusLine)}</div>` : ''}
+
+                        <div class="cb-bottom-bar ${isEnded ? 'completed-bar' : ''}"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadCricbuzzLiveScores() {
+            if (cat !== 'cricket') return;
+            try {
+                let payload = null;
+                try {
+                    const res = await fetch(`${CRICBUZZ_LIVE_API}?t=${Date.now()}`, { cache: 'no-store' });
+                    if (res.ok) {
+                        const json = await res.json();
+                        payload = json && json.data ? json.data : json;
+                    }
+                } catch (_) {}
+
+                if (!payload || !Array.isArray(payload.groups)) {
+                    const directRes = await fetch(`${CRICBUZZ_DIRECT_FALLBACK}?t=${Date.now()}`, { cache: 'no-store' });
+                    if (!directRes.ok) return;
+                    payload = await directRes.json();
+                }
+
+                const list = [];
+                const groups = Array.isArray(payload.groups) ? payload.groups : [];
+                groups.forEach(grp => {
+                    const seriesArr = Array.isArray(grp.series) ? grp.series : [];
+                    seriesArr.forEach(ser => {
+                        const matchesArr = Array.isArray(ser.matches) ? ser.matches : [];
+                        matchesArr.forEach(m => {
+                            if (!m.series && ser.name) m.series = { name: ser.name };
+                            list.push(m);
+                        });
+                    });
+                });
+
+                cricbuzzMatchesFlat = list;
+                renderTopLiveScoresRow();
+            } catch (err) {
+                console.error('Cricbuzz live scores error:', err);
+            }
+        }
+
+        function setStatusView(view) {
+            activeStatusView = view;
+            const allBtn = document.getElementById('tabAllBtn');
+            const liveBtn = document.getElementById('tabLiveBtn');
+            const upBtn = document.getElementById('tabUpcomingBtn');
+
+            allBtn.className = 'status-tab-btn';
+            liveBtn.className = 'status-tab-btn';
+            upBtn.className = 'status-tab-btn';
+
+            if (view === 'LIVE') {
+                liveBtn.classList.add('active-live');
+            } else if (view === 'UPCOMING') {
+                upBtn.classList.add('active-upcoming');
+            } else {
+                allBtn.classList.add('active-live');
+            }
+            renderMatches();
+        }
+
+        async function loadSportsFeed() {
+            try {
+                const res = await fetch(`${SPORTS_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+                if (!res.ok) throw new Error("Failed to fetch Sports_data.json");
+                const data = await res.json();
+                const allMatches = Array.isArray(data.matches) ? data.matches : [];
+
+                categoryMatchesData = allMatches
+                    .filter(m => (m.Category || "other").trim().toLowerCase() === cat)
+                    .map((m, idx) => {
+                        const info = m.eventInfo || {};
+                        const team1 = info.teamA || m.event_name || "Team A";
+                        const team2 = info.teamB || "Team B";
+                        const title = m.event_name || `${team1} Vs ${team2}`;
+                        const rawSlug = `${cat}-${idx}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+                        return {
+                            id: rawSlug,
+                            title,
+                            team1,
+                            team2,
+                            team1Flag: info.teamAFlag || "",
+                            team2Flag: info.teamBFlag || "",
+                            eventName: info.eventName || m.Category || "Sports Event",
+                            startTime: info.startTime || "Scheduled Soon",
+                            status: (m.status || "").trim().toUpperCase(),
+                            streamsCount: Array.isArray(m.streams) ? m.streams.filter(s => s && s.stream_url).length : 0
+                        };
+                    });
+
+                renderMatches();
+                renderTopLiveScoresRow();
+            } catch (err) {
+                console.error("Sports feed load error:", err);
+                document.getElementById('liveMatchesGrid').innerHTML = `
+                    <div style="color: #9ca3af; grid-column: 1/-1; text-align: center; padding: 24px; background: rgba(20,20,28,0.45); border-radius: 14px; border: 1px solid var(--border-color);">
+                        Unable to load live feed right now.
+                    </div>`;
+                document.getElementById('upcomingMatchesGrid').innerHTML = `
+                    <div style="color: #9ca3af; width: 100%; text-align: center; padding: 24px; background: rgba(20,20,28,0.45); border-radius: 14px; border: 1px solid var(--border-color);">
+                        Unable to load upcoming feed right now.
+                    </div>`;
+            }
+        }
+
+        if (socket) {
+            socket.on('refreshMatchesData', () => {
+                loadSportsFeed();
+                loadCricbuzzLiveScores();
+            });
+        }
+
+        function renderMatches() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            const liveGrid = document.getElementById('liveMatchesGrid');
+            const upcomingGrid = document.getElementById('upcomingMatchesGrid');
+            const liveSection = document.getElementById('liveSection');
+            const upcomingSection = document.getElementById('upcomingSection');
+            const liveSubCount = document.getElementById('liveSubCount');
+            const upcomingSubCount = document.getElementById('upcomingSubCount');
+
+            const filtered = categoryMatchesData.filter(item => {
+                if (!searchQuery) return true;
+                return (
+                    item.title.toLowerCase().includes(searchQuery) ||
+                    item.team1.toLowerCase().includes(searchQuery) ||
+                    item.team2.toLowerCase().includes(searchQuery) ||
+                    item.eventName.toLowerCase().includes(searchQuery)
+                );
+            });
+
+            const liveList = filtered.filter(item => item.status === 'LIVE');
+            const upcomingList = filtered.filter(item => item.status === 'UPCOMING');
+
+            document.getElementById('allCountNum').innerText = filtered.length;
+            document.getElementById('liveCountNum').innerText = liveList.length;
+            document.getElementById('upcomingCountNum').innerText = upcomingList.length;
+
+            liveSection.style.display = activeStatusView === 'UPCOMING' ? 'none' : 'block';
+            upcomingSection.style.display = activeStatusView === 'LIVE' ? 'none' : 'block';
+
+            liveSubCount.innerText = `${liveList.length} Live`;
+            if (liveList.length === 0) {
+                liveGrid.innerHTML = `
+                    <div style="color: #9ca3af; grid-column: 1/-1; text-align: center; padding: 24px; background: rgba(20,20,28,0.45); border-radius: 14px; border: 1px solid var(--border-color);">
+                        No LIVE ${cat} matches right now
+                    </div>`;
+            } else {
+                liveGrid.innerHTML = liveList.map(match => createLiveVerticalCardHTML(match)).join('');
+            }
+
+            upcomingSubCount.innerText = `${upcomingList.length} Upcoming · Scroll horizontally →`;
+            if (upcomingList.length === 0) {
+                upcomingGrid.innerHTML = `
+                    <div style="color: #9ca3af; width: 100%; text-align: center; padding: 24px; background: rgba(20,20,28,0.45); border-radius: 14px; border: 1px solid var(--border-color);">
+                        No upcoming ${cat} matches available.
+                    </div>`;
+            } else {
+                upcomingGrid.innerHTML = upcomingList.map(match => createUpcomingHorizontalCardHTML(match)).join('');
+            }
+        }
+
+        function createLiveVerticalCardHTML(match) {
+            return `
+                <div class="live-v-card" data-match-id="${escapeAttr(match.id)}" data-match-title="${escapeAttr(match.title)}">
+                    <div class="card-top-meta">
+                        <div class="live-badge"><span class="live-dot"></span> LIVE NOW</div>
+                        <span class="tournament-label">${escapeAttr(match.eventName)}</span>
+                    </div>
+
+                    <div class="teams-flag-stage">
+                        <div class="flag-team-col">
+                            ${renderTeamFlagImg(match.team1Flag, match.team1, match.team1)}
+                            <span class="team-flag-name">${escapeAttr(match.team1)}</span>
+                        </div>
+                        <span class="vs-badge">VS</span>
+                        <div class="flag-team-col">
+                            ${renderTeamFlagImg(match.team2Flag, match.team2, match.team2)}
+                            <span class="team-flag-name">${escapeAttr(match.team2)}</span>
+                        </div>
+                    </div>
+
+                    <div class="card-bottom-meta">
+                        <span style="color: #ff6b78; font-weight: 700;"><i class="fa-solid fa-play-circle"></i> Watch Stream</span>
+                        <span style="color: #9ca3af; font-size: 11.5px;">${match.streamsCount > 0 ? `${match.streamsCount} Servers` : 'HD Feed'}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createUpcomingHorizontalCardHTML(match) {
+            const notifKey = `streamx_notif_${encodeURIComponent(match.id)}`;
+            const isNotifOn = localStorage.getItem(notifKey) === 'true';
+            const bellClass = isNotifOn ? 'notif-bell active' : 'notif-bell';
+            const bellIconStyle = isNotifOn ? 'fa-solid fa-bell' : 'fa-regular fa-bell';
+
+            return `
+                <div class="upcoming-h-card">
+                    <div class="card-top-meta">
+                        <div class="upcoming-badge"><i class="fa-regular fa-clock"></i> UPCOMING</div>
+                        <span class="tournament-label">${escapeAttr(match.eventName)}</span>
+                    </div>
+
+                    <div class="teams-flag-stage">
+                        <div class="flag-team-col">
+                            ${renderTeamFlagImg(match.team1Flag, match.team1, match.team1)}
+                            <span class="team-flag-name">${escapeAttr(match.team1)}</span>
+                        </div>
+                        <span class="vs-badge">VS</span>
+                        <div class="flag-team-col">
+                            ${renderTeamFlagImg(match.team2Flag, match.team2, match.team2)}
+                            <span class="team-flag-name">${escapeAttr(match.team2)}</span>
+                        </div>
+                    </div>
+
+                    <div class="card-bottom-meta">
+                        <span><i class="fa-regular fa-calendar" style="color: var(--primary-color);"></i> ${escapeAttr(match.startTime)}</span>
+                        <button type="button" class="${bellClass}" data-bell-id="${escapeAttr(match.id)}" data-bell-title="${escapeAttr(match.title)}" title="Toggle Match Reminder">
+                            <i class="${bellIconStyle}"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterMatches() { renderMatches(); }
+
+        function openMatch(rawId, rawTitle) {
+            const safeId = encodeURIComponent(String(rawId || '').trim());
+            const safeTitle = encodeURIComponent(String(rawTitle || '').trim());
+            window.location.href = `/match?id=${safeId}&title=${safeTitle}`;
+        }
+
+        document.addEventListener('click', (e) => {
+            const bellBtn = e.target.closest('[data-bell-id]');
+            if (bellBtn) {
+                e.stopPropagation();
+                const matchId = bellBtn.getAttribute('data-bell-id') || '';
+                const matchTitle = bellBtn.getAttribute('data-bell-title') || '';
+                toggleNotification(matchId, matchTitle, bellBtn);
+                return;
+            }
+
+            const cbCard = e.target.closest('.cb-score-card');
+            if (cbCard) {
+                const streamId = cbCard.getAttribute('data-stream-id') || '';
+                const streamTitle = cbCard.getAttribute('data-stream-title') || '';
+                if (streamId) {
+                    openMatch(streamId, streamTitle);
+                }
+                return;
+            }
+
+            const card = e.target.closest('[data-match-id]');
+            if (!card) return;
+            const rawId = card.getAttribute('data-match-id') || '';
+            const rawTitle = card.getAttribute('data-match-title') || '';
+            openMatch(rawId, rawTitle);
+        });
+
+        function toggleNotification(matchId, matchTitle, bellBtnEl) {
+            const bellBtn = bellBtnEl || document.querySelector(`[data-bell-id="${CSS.escape(matchId)}"]`);
+            if (!bellBtn) return;
+            const bellIcon = bellBtn.querySelector('i');
+            const notifKey = `streamx_notif_${encodeURIComponent(matchId)}`;
+            const newState = !(localStorage.getItem(notifKey) === 'true');
+            localStorage.setItem(notifKey, String(newState));
+
+            if (newState) {
+                bellBtn.classList.add('active');
+                if (bellIcon) bellIcon.className = 'fa-solid fa-bell';
+                showNotificationAlert(`Reminder set for: ${matchTitle}`);
+            } else {
+                bellBtn.classList.remove('active');
+                if (bellIcon) bellIcon.className = 'fa-regular fa-bell';
+                showNotificationAlert(`Reminder removed.`);
+            }
+        }
+
+        function showNotificationAlert(message) {
+            const existingAlert = document.getElementById('toastAlert');
+            if (existingAlert) existingAlert.remove();
+            const toast = document.createElement('div');
+            toast.id = 'toastAlert';
+            toast.innerText = message;
+            toast.style.cssText = `
+                position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+                background: rgba(20, 20, 30, 0.95); color: #fff; padding: 11px 22px;
+                border-radius: 30px; border: 1px solid rgba(99, 102, 241, 0.4);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.6); font-size: 13px; font-weight: 600;
+                z-index: 10000; backdrop-filter: blur(10px);
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        loadSportsFeed();
+        loadCricbuzzLiveScores();
+        setInterval(loadSportsFeed, 120000);
+        setInterval(loadCricbuzzLiveScores, 15000);
+    </script>
+</body>
+</html>
