@@ -53,7 +53,7 @@
             color: #f3f4f6;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
-            padding-bottom: 50px;
+            padding-bottom: 30px;
             overflow-x: hidden;
         }
 
@@ -64,7 +64,31 @@
             border-bottom: 1px solid var(--border-color);
             position: sticky; top: 0; z-index: 1000;
             display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 30px;
+            padding: 15px 30px; gap: 12px;
+        }
+
+        .nav-links {
+            list-style: none; display: flex; margin: 0; padding: 0; align-items: center; gap: 12px;
+        }
+
+        .nav-profile-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 11px 5px 5px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(129, 140, 248, 0.38);
+            color: #fff;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .nav-profile-pill img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
         }
 
         .container {
@@ -109,6 +133,15 @@
             background: #000; display: flex; align-items: center; justify-content: center;
             overflow: hidden; border-radius: 18px; border: 1px solid var(--border-color);
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+        }
+        .custom-video-container:fullscreen,
+        .custom-video-container:-webkit-full-screen {
+            width: 100vw;
+            height: 100vh;
+            max-height: none;
+            aspect-ratio: auto;
+            border-radius: 0;
+            border: none;
         }
         .custom-video-container video {
             width: 100%; height: 100%; object-fit: contain; position: absolute; top: 0; left: 0; z-index: 2;
@@ -308,7 +341,7 @@
         .video-controls-overlay {
             position: absolute; bottom: 0; left: 0; width: 100%; max-width: 100%;
             background: linear-gradient(to top, rgba(0,0,0,0.88), transparent);
-            padding: 12px 16px; z-index: 20; display: flex; flex-direction: column; gap: 8px;
+            padding: 12px 16px; z-index: 24; display: flex; flex-direction: column; gap: 8px;
             transition: opacity 0.3s ease;
         }
         .video-controls-overlay.hidden { opacity: 0; pointer-events: none; }
@@ -357,6 +390,124 @@
         }
         .control-btn:hover {
             background: rgba(255, 255, 255, 0.22);
+        }
+        .control-btn.active-toggle {
+            background: linear-gradient(135deg, var(--primary-color), #4f46e5);
+            border-color: rgba(165, 180, 252, 0.6);
+            color: #fff;
+        }
+
+        #fsChatToggleBtn {
+            display: none;
+        }
+        .custom-video-container:fullscreen #fsChatToggleBtn,
+        .custom-video-container:-webkit-full-screen #fsChatToggleBtn {
+            display: inline-flex;
+        }
+
+        /* Fullscreen Right-Side Live Chat Drawer */
+        .fs-chat-drawer {
+            display: none;
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            bottom: 72px;
+            width: min(360px, 42vw);
+            z-index: 26;
+            background: rgba(13, 14, 21, 0.84);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+            transform: translateX(28px);
+            opacity: 0;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+            pointer-events: none;
+        }
+        .custom-video-container:fullscreen .fs-chat-drawer.open,
+        .custom-video-container:-webkit-full-screen .fs-chat-drawer.open {
+            display: flex;
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        @media (max-width: 640px) {
+            .fs-chat-drawer {
+                width: min(310px, 84vw);
+                bottom: 66px;
+            }
+        }
+        .fs-chat-header {
+            padding: 11px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .fs-chat-close {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .fs-chat-messages {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .fs-chat-msg {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.35;
+            animation: fadeIn 0.2s ease;
+        }
+        .fs-chat-form {
+            display: flex;
+            gap: 8px;
+            padding: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.35);
+        }
+        .fs-chat-form input {
+            flex: 1;
+            min-width: 0;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #fff;
+            padding: 8px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            outline: none;
+        }
+        .fs-chat-form button {
+            background: linear-gradient(135deg, var(--primary-color), #4f46e5);
+            border: none;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
         }
 
         #volumeSlider {
@@ -419,30 +570,70 @@
         .ping-dot.fair { background: #eab308; box-shadow: 0 0 8px #eab308; }
         .ping-dot.poor { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 
-        /* Clean, neat server buttons */
+        /* Share Bar Below Player */
+        .player-share-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+        .share-btn {
+            background: linear-gradient(135deg, var(--primary-color), #4f46e5);
+            color: #fff;
+            border: 1px solid rgba(165, 180, 252, 0.45);
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.32);
+            transition: transform 0.15s ease, filter 0.2s ease;
+        }
+        .share-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+        .share-feedback {
+            font-size: 12px;
+            font-weight: 600;
+            color: #a5b4fc;
+        }
+
+        /* Enhanced Stylish Server Buttons */
         .server-selector {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
             gap: 10px;
-            margin: 15px 0;
-            max-height: 142px;
+            margin: 14px 0;
+            max-height: 150px;
             overflow-y: auto;
-            padding: 6px;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
+            padding: 10px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 16px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
         }
         .server-selector button {
-            background: linear-gradient(145deg, #171720, #121218);
+            position: relative;
+            background: linear-gradient(145deg, #191a24, #111218);
             color: #e2e8f0;
-            border: 1px solid rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             padding: 10px 12px;
-            border-radius: 11px;
+            border-radius: 12px;
             cursor: pointer;
             font-weight: 700;
             font-size: 12px;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
             display: flex;
             align-items: center;
             gap: 8px;
@@ -453,10 +644,13 @@
             flex-shrink: 0;
             font-size: 10px;
             font-weight: 800;
-            padding: 2px 6px;
-            border-radius: 6px;
-            background: rgba(255, 255, 255, 0.07);
-            color: #a5b4fc;
+            letter-spacing: 0.3px;
+            padding: 3px 7px;
+            border-radius: 7px;
+            background: rgba(99, 102, 241, 0.14);
+            border: 1px solid rgba(165, 180, 252, 0.22);
+            color: #c7d2fe;
+            transition: all 0.2s ease;
         }
         .server-selector button span.srv-label {
             overflow: hidden;
@@ -464,20 +658,40 @@
             white-space: nowrap;
             flex: 1;
         }
+        .server-selector button .srv-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(148, 163, 184, 0.45);
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
         .server-selector button:hover {
-            border-color: rgba(99, 102, 241, 0.6);
+            transform: translateY(-2px);
+            border-color: rgba(129, 140, 248, 0.65);
             color: #fff;
-            background: linear-gradient(145deg, #1e1e2b, #161620);
+            background: linear-gradient(145deg, #212333, #151620);
+            box-shadow: 0 8px 18px rgba(79, 70, 229, 0.22);
+        }
+        .server-selector button:hover .srv-dot {
+            background: #a5b4fc;
+            box-shadow: 0 0 8px #a5b4fc;
         }
         .server-selector button.active-server {
-            background: linear-gradient(135deg, var(--primary-color), #4f46e5);
-            border-color: rgba(165, 180, 252, 0.55);
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #4338ca 100%);
+            border-color: rgba(199, 210, 254, 0.72);
             color: #fff;
-            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.42);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(99, 102, 241, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25);
         }
         .server-selector button.active-server .srv-badge {
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.22);
+            border-color: rgba(255, 255, 255, 0.35);
             color: #fff;
+        }
+        .server-selector button.active-server .srv-dot {
+            background: #4ade80;
+            box-shadow: 0 0 9px #4ade80;
         }
 
         .match-info-bar {
@@ -497,17 +711,23 @@
         }
         @media (max-width: 900px) { .watch-container { grid-template-columns: 1fr; } }
 
+        /* Chat Box + Top-to-Bottom YouTube-Style Reaction Menu + Chat-Scoped Floating Emojis */
         .chat-box {
+            position: relative;
             background: var(--card-bg); border: 1px solid var(--border-color);
             border-radius: 18px; display: flex; flex-direction: column;
             height: 530px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.5);
         }
         .chat-header {
+            position: relative;
+            z-index: 6;
             background: rgba(255, 255, 255, 0.02); padding: 16px; font-weight: 700;
             font-size: 15px; border-bottom: 1px solid var(--border-color); color: #fff;
             display: flex; align-items: center; gap: 8px;
         }
         .chat-messages {
+            position: relative;
+            z-index: 2;
             flex: 1; padding: 16px; overflow-y: auto; display: flex;
             flex-direction: column; gap: 12px;
         }
@@ -516,10 +736,189 @@
             padding: 10px 14px; border-radius: 12px; font-size: 13px; position: relative;
             animation: fadeIn 0.3s ease;
         }
-        .msg-user { font-weight: 700; margin-bottom: 4px; }
+        .msg-user {
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .msg-author-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .chat-mini-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            flex-shrink: 0;
+        }
+        .chat-verified-badge {
+            color: #38bdf8;
+            font-size: 12px;
+            flex-shrink: 0;
+            margin-left: 1px;
+        }
+
+        /* Chat-Scoped Reactions Floating Layer (Only inside .chat-box, never over video) */
+        .chat-box-reactions-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 8;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .chat-floating-emoji {
+            position: absolute;
+            bottom: 62px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            animation: floatUpInsideChat 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            will-change: transform, opacity;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+        }
+        .chat-floating-emoji .rx-glyph {
+            font-size: 26px;
+            line-height: 1;
+        }
+        .chat-floating-emoji .rx-badge {
+            font-size: 9.5px;
+            font-weight: 800;
+            color: #fff;
+            background: rgba(20, 21, 34, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 1px 6px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        @keyframes floatUpInsideChat {
+            0% {
+                opacity: 0;
+                transform: translateY(12px) scale(0.7);
+            }
+            16% {
+                opacity: 1;
+                transform: translateY(-6px) scale(1.06);
+            }
+            75% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-340px) scale(0.92);
+            }
+        }
+
+        /* Wrapper above Chat Send Button for Reactions Button + Top-to-Bottom Dropdown Menu */
+        .chat-composer-wrap {
+            position: relative;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.25);
+            border-top: 1px solid var(--border-color);
+        }
+        .chat-action-strip {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 8px 14px 0 14px;
+            position: relative;
+        }
+        .reactions-trigger-btn {
+            background: rgba(99, 102, 241, 0.14);
+            border: 1px solid rgba(165, 180, 252, 0.35);
+            color: #e0e7ff;
+            padding: 5px 11px;
+            border-radius: 9px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .reactions-trigger-btn:hover,
+        .reactions-trigger-btn.open {
+            background: linear-gradient(135deg, var(--primary-color), #4f46e5);
+            color: #fff;
+            border-color: rgba(199, 210, 254, 0.65);
+        }
+
+        /* YouTube-Style Dropdown Menu: Animates Top-to-Bottom (scaleY / max-height from top) */
+        .yt-reaction-dropdown {
+            position: absolute;
+            right: 14px;
+            top: calc(100% + 4px);
+            width: 176px;
+            background: rgba(20, 21, 31, 0.98);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            transform-origin: top center;
+            transform: scaleY(0) translateY(-8px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, visibility 0.18s ease;
+            z-index: 30;
+        }
+        .yt-reaction-dropdown.open {
+            transform: scaleY(1) translateY(0);
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .yt-reaction-item {
+            background: transparent;
+            border: none;
+            color: #e5e7eb;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+        }
+        .yt-reaction-item:hover {
+            background: rgba(99, 102, 241, 0.24);
+            color: #fff;
+            transform: translateX(2px);
+        }
+        .yt-reaction-item .rx-item-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .yt-reaction-item .rx-item-emoji {
+            font-size: 16px;
+            line-height: 1;
+        }
+        .yt-reaction-item .rx-item-tag {
+            font-size: 10px;
+            color: #a5b4fc;
+            font-weight: 800;
+        }
+
         .chat-input-area {
-            display: flex; padding: 14px; background: rgba(0, 0, 0, 0.2);
-            border-top: 1px solid var(--border-color); gap: 10px;
+            display: flex; padding: 10px 14px 14px 14px;
+            gap: 10px;
         }
         .chat-input-area input {
             flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
@@ -533,6 +932,31 @@
             cursor: pointer; transition: filter 0.3s;
         }
         .chat-input-area button:hover { filter: brightness(1.1); }
+
+        /* Copyright & Rights Attribution Notice at Bottom */
+        .copyright-notice-box {
+            margin-top: 28px;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--primary-color);
+            border-radius: 14px;
+            color: #9ca3af;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .copyright-notice-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .copyright-notice-text {
+            margin: 0;
+        }
 
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -588,8 +1012,14 @@
 
     <nav class="navbar">
         <a href="/" class="logo" style="font-weight: 800; background: linear-gradient(to right, #fff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; font-size: 20px;">STREAMX</a>
-        <ul class="nav-links" style="list-style: none; display: flex; margin: 0; padding: 0;">
+        <ul class="nav-links">
             <li><a href="/" style="color: #cbd5e1; text-decoration: none; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-house"></i> Home</a></li>
+            <li>
+                <a href="/profile.html" class="nav-profile-pill" id="matchNavProfileLink">
+                    <img id="matchNavAvatar" src="https://i.ibb.co/ymmmPBWw/1793782216727.jpg" alt="Avatar" style="display: none;">
+                    <span id="matchNavLabel">Sign In</span>
+                </a>
+            </li>
         </ul>
     </nav>
 
@@ -665,6 +1095,19 @@
                     
                     <video id="hlsPlayer" playsinline autoplay></video>
                     <iframe id="youtubePlayer" src="" title="Live Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="display: none;"></iframe>
+
+                    <!-- Fullscreen Right-Side Live Chat Drawer -->
+                    <div class="fs-chat-drawer" id="fsChatDrawer">
+                        <div class="fs-chat-header">
+                            <span><i class="fa-solid fa-comments" style="color: #a5b4fc;"></i> Live Chat</span>
+                            <button type="button" class="fs-chat-close" id="fsChatCloseBtn" title="Close Chat"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <div class="fs-chat-messages" id="fsChatMessages"></div>
+                        <form class="fs-chat-form" id="fsChatForm">
+                            <input type="text" id="fsMsgInput" placeholder="Message in live..." autocomplete="off">
+                            <button type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+                        </form>
+                    </div>
                     
                     <div class="video-controls-overlay" id="controlsOverlay">
                         <div class="progress-bar-container" id="progressContainer" style="display: block;">
@@ -689,11 +1132,20 @@
                                     <button type="button" class="control-btn" id="qualityBtn" title="Select Quality"><i class="fa-solid fa-gear"></i></button>
                                     <ul class="quality-menu" id="qualityMenu"></ul>
                                 </div>
+                                <button type="button" class="control-btn" id="fsChatToggleBtn" title="Toggle Live Chat"><i class="fa-solid fa-comments"></i> Chat</button>
                                 <button type="button" class="control-btn" id="pipBtn" title="Picture-in-Picture"><i class="fa-solid fa-clone"></i></button>
                                 <button type="button" class="control-btn" id="fullscreenBtn" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Share Button Below Player (Clean Match Link Only) -->
+                <div class="player-share-bar">
+                    <button type="button" class="share-btn" id="shareMatchBtn">
+                        <i class="fa-solid fa-share-nodes"></i> Share Match
+                    </button>
+                    <span class="share-feedback" id="shareFeedback">Share clean match link with friends</span>
                 </div>
 
                 <!-- Dynamic Server Select Buttons -->
@@ -714,22 +1166,278 @@
                 </div>
             </div>
 
-            <!-- Live Chat Box -->
-            <div class="chat-box">
+            <!-- Live Chat Box with Reactions Above Send Button & Reactions Floating Inside Chat Box Only -->
+            <div class="chat-box" id="chatBox">
                 <div class="chat-header"><i class="fa-solid fa-comments" style="color: var(--primary-color);"></i> Live Fan Chat</div>
+
+                <!-- Reactions float only inside chat box from bottom of chat box to top of chat box -->
+                <div id="chatBoxReactionsLayer" class="chat-box-reactions-layer" aria-hidden="true"></div>
+
                 <div class="chat-messages" id="chatMessages"></div>
-                <form class="chat-input-area" id="chatForm">
-                    <input type="text" id="msgInput" placeholder="Type a message..." autocomplete="off">
-                    <button type="submit"><i class="fa-solid fa-paper-plane"></i></button>
-                </form>
+
+                <div class="chat-composer-wrap">
+                    <div class="chat-action-strip">
+                        <button type="button" class="reactions-trigger-btn" id="reactionsMenuBtn" aria-expanded="false" aria-controls="ytReactionDropdown">
+                            <i class="fa-regular fa-face-smile-beam"></i> Reactions <i class="fa-solid fa-chevron-down" style="font-size: 10px;"></i>
+                        </button>
+
+                        <!-- YouTube-style top-to-bottom dropdown menu -->
+                        <div class="yt-reaction-dropdown" id="ytReactionDropdown" role="menu">
+                            <button type="button" class="yt-reaction-item" data-emoji="🏏" data-label="SIX!">
+                                <span class="rx-item-left"><span class="rx-item-emoji">🏏</span><span>Six</span></span>
+                                <span class="rx-item-tag">SIX!</span>
+                            </button>
+                            <button type="button" class="yt-reaction-item" data-emoji="🔥" data-label="GOAL!">
+                                <span class="rx-item-left"><span class="rx-item-emoji">🔥</span><span>Goal</span></span>
+                                <span class="rx-item-tag">GOAL!</span>
+                            </button>
+                            <button type="button" class="yt-reaction-item" data-emoji="👏" data-label="WICKET!">
+                                <span class="rx-item-left"><span class="rx-item-emoji">👏</span><span>Wicket</span></span>
+                                <span class="rx-item-tag">OUT!</span>
+                            </button>
+                            <button type="button" class="yt-reaction-item" data-emoji="❤️" data-label="LOVE!">
+                                <span class="rx-item-left"><span class="rx-item-emoji">❤️</span><span>Cheer</span></span>
+                                <span class="rx-item-tag">LOVE</span>
+                            </button>
+                            <button type="button" class="yt-reaction-item" data-emoji="⚡" data-label="WOW!">
+                                <span class="rx-item-left"><span class="rx-item-emoji">⚡</span><span>Shock</span></span>
+                                <span class="rx-item-tag">WOW!</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <form class="chat-input-area" id="chatForm">
+                        <input type="text" id="msgInput" placeholder="Type a message..." autocomplete="off">
+                        <button type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+                    </form>
+                </div>
             </div>
         </div>
+
+        <!-- Copyright & Broadcaster Credit Disclaimer at Bottom -->
+        <footer class="copyright-notice-box" aria-label="Copyright and Broadcaster Attribution">
+            <div class="copyright-notice-title">
+                <i class="fa-regular fa-copyright" style="color: #a5b4fc;"></i> Copyright &amp; Broadcast Rights Notice
+            </div>
+            <p class="copyright-notice-text">
+                StreamX does not host, record, or store any live video broadcasts on its own servers.<br>
+                All broadcast feeds, channel names, logos, and match coverage belong exclusively to their respective rights holders and official broadcasters (including Willow, FanCode, and other partners).<br>
+                Full credit, trademark ownership, and broadcasting rights remain solely with the original content owners.<br>
+                If you are a rights holder and have concerns regarding any stream link, please contact us for prompt review.
+            </p>
+        </footer>
     </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        const FALLBACK_AVATAR = "https://i.ibb.co/ymmmPBWw/1793782216727.jpg";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAgKbo_M5Nr-hCxB08LeEbnSECdqkZ8JXw",
+            authDomain: "streamx-98c47.firebaseapp.com",
+            projectId: "streamx-98c47",
+            storageBucket: "streamx-98c47.firebasestorage.app",
+            messagingSenderId: "1069598060706",
+            appId: "1:1069598060706:web:82103ec37e800884eb27fb",
+            measurementId: "G-FW8DVLR3EJ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentMemberProfile = null;
+        let recordedWatchKey = "";
+
+        function clearMemberLocalState() {
+            currentMemberProfile = null;
+            try {
+                localStorage.removeItem('streamx_user');
+                localStorage.removeItem('chat_username');
+            } catch (e) {}
+            if (typeof window.resetGuestUsername === 'function') {
+                window.resetGuestUsername();
+            }
+        }
+
+        function applyMatchNavbarProfile(profile) {
+            const linkEl = document.getElementById('matchNavProfileLink');
+            const avatarEl = document.getElementById('matchNavAvatar');
+            const labelEl = document.getElementById('matchNavLabel');
+            if (!linkEl || !labelEl) return;
+
+            if (profile && (profile.uid || profile.name)) {
+                linkEl.href = '/profile.html';
+                labelEl.textContent = profile.name || 'Profile';
+                labelEl.style.color = profile.nameColor || '#38bdf8';
+                if (avatarEl) {
+                    avatarEl.style.display = 'inline-block';
+                    avatarEl.src = profile.avatar || FALLBACK_AVATAR;
+                    avatarEl.onerror = function () { this.src = FALLBACK_AVATAR; };
+                }
+            } else {
+                linkEl.href = '/';
+                labelEl.textContent = 'Sign In';
+                labelEl.style.color = '#ffffff';
+                if (avatarEl) avatarEl.style.display = 'none';
+            }
+        }
+
+        window.getActiveMemberChatProfile = function () {
+            if (!auth.currentUser) {
+                return null;
+            }
+            if (currentMemberProfile && (currentMemberProfile.uid || currentMemberProfile.name)) {
+                return {
+                    uid: currentMemberProfile.uid || auth.currentUser.uid,
+                    name: currentMemberProfile.name || auth.currentUser.displayName || (auth.currentUser.email ? auth.currentUser.email.split('@')[0] : 'Member'),
+                    nameColor: currentMemberProfile.nameColor || '#38bdf8',
+                    avatar: currentMemberProfile.avatar || auth.currentUser.photoURL || FALLBACK_AVATAR,
+                    verified: true
+                };
+            }
+            return {
+                uid: auth.currentUser.uid,
+                name: auth.currentUser.displayName || (auth.currentUser.email ? auth.currentUser.email.split('@')[0] : 'Member'),
+                nameColor: '#38bdf8',
+                avatar: auth.currentUser.photoURL || FALLBACK_AVATAR,
+                verified: true
+            };
+        };
+
+        window.recordMatchWatchedIfSignedIn = async function (matchMeta = {}) {
+            const activeUser = auth.currentUser;
+            if (!activeUser || !activeUser.uid) return;
+            const uid = activeUser.uid;
+
+            const matchKey = `${uid}::${matchMeta.matchId || ''}`;
+            if (!matchMeta.matchId || recordedWatchKey === matchKey) return;
+            recordedWatchKey = matchKey;
+
+            const title = (matchMeta.title || document.getElementById('matchTitle')?.innerText || 'Live Match').trim();
+            const category = (matchMeta.category || (matchMeta.isLiveTv ? 'live tv' : 'sports')).trim().toLowerCase();
+            const watchedAt = new Date().toLocaleString();
+
+            const userRef = doc(db, 'users', uid);
+            try {
+                const snap = await getDoc(userRef);
+                const existing = snap.exists() ? (snap.data() || {}) : {};
+                const prevHistory = Array.isArray(existing.watchHistory) ? existing.watchHistory : [];
+                const alreadyLogged = prevHistory.some(h => String(h.matchId || '') === String(matchMeta.matchId));
+
+                if (alreadyLogged) return;
+
+                const nextTotal = Number(existing.totalWatched || prevHistory.length || 0) + 1;
+                const nextCounts = { ...(existing.categoryCounts || {}) };
+                nextCounts[category] = Number(nextCounts[category] || 0) + 1;
+
+                const nextHistory = [
+                    {
+                        matchId: String(matchMeta.matchId),
+                        title,
+                        category,
+                        watchedAt
+                    },
+                    ...prevHistory
+                ].slice(0, 50);
+
+                await setDoc(userRef, {
+                    totalWatched: nextTotal,
+                    categoryCounts: nextCounts,
+                    watchHistory: nextHistory,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                try {
+                    const cached = JSON.parse(localStorage.getItem('streamx_user') || 'null') || {};
+                    if (cached.uid === uid) {
+                        cached.totalWatched = nextTotal;
+                        cached.categoryCounts = nextCounts;
+                        cached.watchHistory = nextHistory;
+                        localStorage.setItem('streamx_user', JSON.stringify(cached));
+                    }
+                } catch (e) {}
+            } catch (err) {
+                console.warn('[Firestore] Watch history error:', err.message);
+            }
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                clearMemberLocalState();
+                applyMatchNavbarProfile(null);
+                if (typeof window.onMemberSignedOut === 'function') {
+                    window.onMemberSignedOut();
+                }
+                return;
+            }
+
+            let profile = {
+                uid: user.uid,
+                email: user.email || '',
+                name: user.displayName || (user.email ? user.email.split('@')[0] : 'Member'),
+                nameColor: '#38bdf8',
+                avatar: user.photoURL || FALLBACK_AVATAR,
+                verified: true
+            };
+
+            try {
+                const cached = JSON.parse(localStorage.getItem('streamx_user') || 'null');
+                if (cached && cached.uid === user.uid) {
+                    profile = { ...profile, ...cached, uid: user.uid, verified: true };
+                }
+            } catch (e) {}
+
+            currentMemberProfile = profile;
+            localStorage.setItem('streamx_user', JSON.stringify(currentMemberProfile));
+            localStorage.setItem('chat_username', currentMemberProfile.name);
+            applyMatchNavbarProfile(currentMemberProfile);
+
+            if (typeof window.onMemberAuthReady === 'function') {
+                window.onMemberAuthReady(currentMemberProfile);
+            }
+
+            try {
+                const snap = await getDoc(doc(db, 'users', user.uid));
+                if (!auth.currentUser || auth.currentUser.uid !== user.uid) return;
+                if (snap.exists()) {
+                    const remoteData = snap.data() || {};
+                    currentMemberProfile = {
+                        ...profile,
+                        ...remoteData,
+                        name: remoteData.name || profile.name,
+                        nameColor: remoteData.nameColor || profile.nameColor || '#38bdf8',
+                        avatar: remoteData.avatar || profile.avatar || FALLBACK_AVATAR,
+                        uid: user.uid,
+                        verified: true
+                    };
+                    localStorage.setItem('streamx_user', JSON.stringify(currentMemberProfile));
+                    localStorage.setItem('chat_username', currentMemberProfile.name);
+                    applyMatchNavbarProfile(currentMemberProfile);
+                    if (typeof window.onMemberAuthReady === 'function') {
+                        window.onMemberAuthReady(currentMemberProfile);
+                    }
+                }
+            } catch (err) {
+                console.warn('[Firestore] Member profile load fallback:', err.message);
+            }
+        });
+    </script>
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
         const SPORTS_JSON_URL = "https://raw.githubusercontent.com/sm-monirulislam/Upcoming-and-Live-Sports-Data/refs/heads/main/Sports_data.json";
         const FALLBACK_FLAG = "https://i.ibb.co/ymmmPBWw/1793782216727.jpg";
+        const CANONICAL_SITE_ORIGIN = "https://www.streamx.website";
 
         const TEAM_COUNTRY_CODES = {
             "india": "in",
@@ -774,6 +1482,14 @@
             } catch (e) {
                 return String(val);
             }
+        }
+
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
         function getFlagUrlByTeamName(teamName) {
@@ -877,6 +1593,19 @@
         const volumeSlider = document.getElementById('volumeSlider');
         const fullscreenBtn = document.getElementById('fullscreenBtn');
         const progressBar = document.getElementById('progressBar');
+
+        const fsChatToggleBtn = document.getElementById('fsChatToggleBtn');
+        const fsChatDrawer = document.getElementById('fsChatDrawer');
+        const fsChatCloseBtn = document.getElementById('fsChatCloseBtn');
+        const fsChatMessages = document.getElementById('fsChatMessages');
+        const fsChatForm = document.getElementById('fsChatForm');
+        const fsMsgInput = document.getElementById('fsMsgInput');
+
+        const shareMatchBtn = document.getElementById('shareMatchBtn');
+        const shareFeedback = document.getElementById('shareFeedback');
+        const chatBoxReactionsLayer = document.getElementById('chatBoxReactionsLayer');
+        const reactionsMenuBtn = document.getElementById('reactionsMenuBtn');
+        const ytReactionDropdown = document.getElementById('ytReactionDropdown');
         
         const qualityWrapper = document.getElementById('qualityWrapper');
         const qualityBtn = document.getElementById('qualityBtn');
@@ -903,11 +1632,119 @@
         let replyingTo = null;
         let countdownInterval = null;
         let pendingMessage = null;
+        let lastReactionSentAt = 0;
 
         let warmupFallbackTimer = null;
         let warmupActive = false;
         let lastSmoothVideoTime = -1;
         let smoothAdvanceTicks = 0;
+
+        function getCleanShareUrl() {
+            const baseOrigin = window.location.hostname.includes('streamx.website')
+                ? CANONICAL_SITE_ORIGIN
+                : window.location.origin;
+            const cleanUrl = new URL('/match', baseOrigin);
+            cleanUrl.searchParams.set('id', matchId || 'default-match');
+            return cleanUrl.toString();
+        }
+
+        if (shareMatchBtn) {
+            shareMatchBtn.addEventListener('click', async () => {
+                const shareUrl = getCleanShareUrl();
+                const shareTitle = document.getElementById('matchTitle')?.innerText || 'Live Match - StreamX';
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: shareTitle,
+                            text: `Watch ${shareTitle} live on StreamX`,
+                            url: shareUrl
+                        });
+                        if (shareFeedback) shareFeedback.innerText = 'Shared clean match link!';
+                        return;
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                    }
+                }
+
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(shareUrl);
+                    } else {
+                        const tmp = document.createElement('input');
+                        tmp.value = shareUrl;
+                        document.body.appendChild(tmp);
+                        tmp.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(tmp);
+                    }
+                    if (shareFeedback) shareFeedback.innerText = `Copied: ${shareUrl}`;
+                } catch (e) {
+                    if (shareFeedback) shareFeedback.innerText = shareUrl;
+                }
+            });
+        }
+
+        function setReactionDropdownOpen(open) {
+            if (!ytReactionDropdown || !reactionsMenuBtn) return;
+            ytReactionDropdown.classList.toggle('open', open);
+            reactionsMenuBtn.classList.toggle('open', open);
+            reactionsMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        if (reactionsMenuBtn) {
+            reactionsMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = ytReactionDropdown && ytReactionDropdown.classList.contains('open');
+                setReactionDropdownOpen(!isOpen);
+            });
+        }
+
+        function spawnChatBoxReaction(data, customLeftPct) {
+            if (!chatBoxReactionsLayer || !data || !data.emoji) return;
+            const el = document.createElement('div');
+            el.className = 'chat-floating-emoji';
+            const leftPct = typeof customLeftPct === 'number'
+                ? Math.max(8, Math.min(76, customLeftPct))
+                : (12 + Math.floor(Math.random() * 66));
+            el.style.left = `${leftPct}%`;
+
+            const badgeLabel = data.label ? `${data.emoji} ${data.label}` : data.emoji;
+            el.innerHTML = `
+                <span class="rx-glyph">${data.emoji}</span>
+                <span class="rx-badge">${badgeLabel}</span>
+            `;
+            chatBoxReactionsLayer.appendChild(el);
+            setTimeout(() => {
+                el.remove();
+            }, 2300);
+        }
+
+        document.querySelectorAll('.yt-reaction-item').forEach(itemBtn => {
+            itemBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const now = Date.now();
+                if (now - lastReactionSentAt < 550) return;
+                lastReactionSentAt = now;
+
+                const emoji = itemBtn.getAttribute('data-emoji') || '🔥';
+                const label = itemBtn.getAttribute('data-label') || '';
+
+                let pct = 38;
+                const chatBoxEl = document.getElementById('chatBox');
+                if (chatBoxEl && e.clientX) {
+                    const rect = chatBoxEl.getBoundingClientRect();
+                    pct = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+                }
+
+                spawnChatBoxReaction({ emoji, label }, pct);
+                setReactionDropdownOpen(false);
+
+                if (socket) {
+                    socket.emit('sendReaction', { emoji, label });
+                }
+            });
+        });
 
         function syncAudioUiState() {
             if (!video) return;
@@ -945,7 +1782,6 @@
             if (streamWarmupBlur) {
                 streamWarmupBlur.classList.add('active');
             }
-            // Wait up to 9s for initial buffer / steady frame progression before revealing video
             warmupFallbackTimer = setTimeout(() => {
                 hideWarmupBlur();
             }, 9000);
@@ -1038,7 +1874,7 @@
             if (currentQualityLabel) currentQualityLabel.innerText = text;
         }
 
-        function setupHlsQualityMenu(hls, levels, defaultLowestIdx = null) {
+        function setupHlsQualityMenu(hls, levels) {
             const validLevels = (levels || [])
                 .map((lvl, idx) => ({ idx, height: lvl.height || 0, bitrate: lvl.bitrate || 0 }))
                 .filter(item => item.height > 0)
@@ -1050,20 +1886,11 @@
             }
 
             qualityWrapper.style.display = 'inline-flex';
-            const lowestItem = defaultLowestIdx !== null
-                ? validLevels.find(v => v.idx === defaultLowestIdx)
-                : null;
+            setQualityLabelText('Auto');
 
-            if (lowestItem) {
-                setQualityLabelText(`${lowestItem.height}p`);
-            } else {
-                setQualityLabelText('Auto');
-            }
-
-            qualityMenu.innerHTML = `<li data-mode="auto" class="${lowestItem ? '' : 'selected'}">Auto</li>`;
+            qualityMenu.innerHTML = `<li data-mode="auto" class="selected">Auto</li>`;
             validLevels.forEach(lvl => {
-                const isLowSelected = lowestItem && lvl.idx === lowestItem.idx;
-                qualityMenu.innerHTML += `<li data-mode="manual" data-level="${lvl.idx}" data-label="${lvl.height}p" class="${isLowSelected ? 'selected' : ''}">${lvl.height}p</li>`;
+                qualityMenu.innerHTML += `<li data-mode="manual" data-level="${lvl.idx}" data-label="${lvl.height}p">${lvl.height}p</li>`;
             });
 
             qualityMenu.querySelectorAll('li').forEach(li => {
@@ -1075,14 +1902,10 @@
                     const mode = li.getAttribute('data-mode');
                     if (mode === 'auto') {
                         hls.currentLevel = -1;
-                        hls.loadLevel = -1;
-                        hls.nextLevel = -1;
                         setQualityLabelText('Auto');
                     } else {
                         const targetIdx = parseInt(li.getAttribute('data-level'), 10);
-                        hls.loadLevel = targetIdx;
                         hls.currentLevel = targetIdx;
-                        hls.nextLevel = targetIdx;
                         setQualityLabelText(li.getAttribute('data-label') || 'HD');
                     }
                     qualityMenu.classList.remove('active');
@@ -1090,7 +1913,7 @@
             });
         }
 
-        function setupShakaQualityMenu(shakaPlayer, lowestTrack = null) {
+        function setupShakaQualityMenu(shakaPlayer) {
             const tracks = shakaPlayer.getVariantTracks ? shakaPlayer.getVariantTracks() : [];
             const byHeight = new Map();
             tracks.forEach(t => {
@@ -1109,18 +1932,11 @@
             }
 
             qualityWrapper.style.display = 'inline-flex';
-            const lowestHeight = lowestTrack && lowestTrack.height ? lowestTrack.height : null;
+            setQualityLabelText('Auto');
 
-            if (lowestHeight) {
-                setQualityLabelText(`${lowestHeight}p`);
-            } else {
-                setQualityLabelText('Auto');
-            }
-
-            qualityMenu.innerHTML = `<li data-mode="auto" class="${lowestHeight ? '' : 'selected'}">Auto</li>`;
+            qualityMenu.innerHTML = `<li data-mode="auto" class="selected">Auto</li>`;
             sortedHeights.forEach(h => {
-                const isLowSelected = lowestHeight && h === lowestHeight;
-                qualityMenu.innerHTML += `<li data-mode="manual" data-height="${h}" data-label="${h}p" class="${isLowSelected ? 'selected' : ''}">${h}p</li>`;
+                qualityMenu.innerHTML += `<li data-mode="manual" data-height="${h}" data-label="${h}p">${h}p</li>`;
             });
 
             qualityMenu.querySelectorAll('li').forEach(li => {
@@ -1178,26 +1994,12 @@
             }
         }
 
-        // Smooth load recovery without manual currentTime seeking/chopping
-        function nudgeStalledFrame() {
-            if (video.style.display === 'none') return;
-            try {
-                if (currentHls && currentHls.startLoad) {
-                    currentHls.startLoad(-1);
-                }
-            } catch (e) {}
-            if (video.paused && video.readyState >= 3) {
-                video.play().catch(() => {});
-            }
-        }
-
         setInterval(() => {
             if (!warmupActive || video.style.display === 'none') return;
             if (!video.paused && video.readyState >= 3) {
                 const delta = lastSmoothVideoTime >= 0 ? (video.currentTime - lastSmoothVideoTime) : 0;
                 if (delta >= 0.55) {
                     smoothAdvanceTicks += 1;
-                    // Reveal once video has progressed steadily across ~2.4s of smooth intervals
                     if (smoothAdvanceTicks >= 3) {
                         hideWarmupBlur();
                     }
@@ -1241,25 +2043,6 @@
             kickPlayNow();
         });
 
-        let lastWatchTime = -1;
-        let stuckTicks = 0;
-        setInterval(() => {
-            if (video.style.display === 'none') {
-                stuckTicks = 0;
-                return;
-            }
-            const timeMoved = Math.abs(video.currentTime - lastWatchTime) >= 0.05;
-            if (!timeMoved && video.readyState >= 2 && !video.paused) {
-                stuckTicks += 1;
-                if (stuckTicks >= 3) {
-                    nudgeStalledFrame();
-                }
-            } else {
-                stuckTicks = 0;
-            }
-            lastWatchTime = video.currentTime;
-        }, 1200);
-
         function buildSlugId(cat, idx, title) {
             return `${(cat || 'other').toLowerCase()}-${idx}-${(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
         }
@@ -1282,10 +2065,16 @@
             );
         }
 
+        function isAkamaiOrSonyStream(url, streamObj) {
+            const u = String(url || '').toLowerCase();
+            const n = String((streamObj && (streamObj.channel_name || streamObj.name)) || '').toLowerCase();
+            return u.includes('akamaized.net') || u.includes('sonyliv') || n.includes('sonyliv');
+        }
+
         function renderDynamicServerButtons(validStreams, selectedKey) {
             if (!serverSelectorEl) return;
             if (!validStreams || validStreams.length === 0) {
-                serverSelectorEl.innerHTML = `<button type="button" id="btnServer1" class="active-server" onclick="switchServer('server1')"><span class="srv-badge">S1</span><span class="srv-label">Server 1</span></button>`;
+                serverSelectorEl.innerHTML = `<button type="button" id="btnServer1" class="active-server" onclick="switchServer('server1')"><span class="srv-badge">S1</span><span class="srv-label">Server 1</span><span class="srv-dot"></span></button>`;
                 return;
             }
 
@@ -1294,8 +2083,131 @@
                 const fullLabel = formatChannelLabel(sObj, idx);
                 const safeTitle = fullLabel.replace(/"/g, '&quot;');
                 const isActive = key === selectedKey ? 'active-server' : '';
-                return `<button type="button" id="btnServer${idx + 1}" class="${isActive}" title="${safeTitle}" onclick="switchServer('${key}')"><span class="srv-badge">S${idx + 1}</span><span class="srv-label">${safeTitle}</span></button>`;
+                return `<button type="button" id="btnServer${idx + 1}" class="${isActive}" title="${safeTitle}" onclick="switchServer('${key}')"><span class="srv-badge">S${idx + 1}</span><span class="srv-label">${safeTitle}</span><span class="srv-dot"></span></button>`;
             }).join('');
+        }
+
+        function requestHlsProxyUrlViaSocket(rawUrl, userAgent, referer) {
+            return new Promise((resolve) => {
+                if (!socket || !rawUrl) {
+                    resolve(null);
+                    return;
+                }
+                let settled = false;
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        resolve(null);
+                    }
+                }, 4000);
+
+                socket.once('hlsProxyToken', (payload) => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    if (payload && payload.proxyUrl && payload.originalUrl === rawUrl) {
+                        resolve(payload.proxyUrl);
+                    } else {
+                        resolve(null);
+                    }
+                });
+
+                socket.emit('requestHlsToken', {
+                    url: rawUrl,
+                    userAgent: userAgent || '',
+                    referer: referer || ''
+                });
+            });
+        }
+
+        function startHlsSource(sourceUrl, streamObj, myToken, allowFallback) {
+            if (currentHls) {
+                try { currentHls.destroy(); } catch (e) {}
+                currentHls = null;
+            }
+
+            let fallbackTriggered = false;
+            const triggerFallback = async () => {
+                if (!allowFallback || fallbackTriggered || myToken !== streamAttemptToken) {
+                    showStreamError(
+                        'Stream Not Working',
+                        'This server is offline, expired, or blocked. Please try another server.',
+                        myToken
+                    );
+                    return;
+                }
+                fallbackTriggered = true;
+
+                const rawUrl = streamObj.stream_url.trim();
+                const isCurrentlyProxied = sourceUrl.includes('/hls-proxy');
+
+                if (!isCurrentlyProxied && socket) {
+                    const proxiedUrl = await requestHlsProxyUrlViaSocket(
+                        rawUrl,
+                        streamObj.user_agent || streamObj.userAgent || '',
+                        streamObj.referer || ''
+                    );
+                    if (myToken !== streamAttemptToken) return;
+                    if (proxiedUrl) {
+                        startHlsSource(proxiedUrl, streamObj, myToken, false);
+                        return;
+                    }
+                } else if (isCurrentlyProxied) {
+                    startHlsSource(rawUrl, streamObj, myToken, false);
+                    return;
+                }
+
+                showStreamError(
+                    'Stream Not Working',
+                    'This server is offline, expired, or blocked. Please try another server.',
+                    myToken
+                );
+            };
+
+            if (window.Hls && Hls.isSupported()) {
+                const hls = new Hls({
+                    enableWorker: true,
+                    lowLatencyMode: true
+                });
+                currentHls = hls;
+                hls.loadSource(sourceUrl);
+                hls.attachMedia(video);
+
+                hls.on(Hls.Events.MANIFEST_PARSED, async function (event, data) {
+                    if (myToken !== streamAttemptToken) return;
+                    setupHlsQualityMenu(hls, data.levels || hls.levels || []);
+                    await kickPlayNow();
+                    if (myToken !== streamAttemptToken) return;
+                    hideOverlaysSafely();
+                    startWarmupBlurAfterConnect();
+                });
+
+                hls.on(Hls.Events.ERROR, function (event, data) {
+                    if (myToken !== streamAttemptToken) return;
+                    if (data && data.fatal) {
+                        triggerFallback();
+                    }
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = sourceUrl;
+                video.addEventListener('loadedmetadata', async function () {
+                    if (myToken !== streamAttemptToken) return;
+                    await kickPlayNow();
+                    if (myToken !== streamAttemptToken) return;
+                    hideOverlaysSafely();
+                    startWarmupBlurAfterConnect();
+                }, { once: true });
+                video.addEventListener('error', function () {
+                    if (myToken !== streamAttemptToken) return;
+                    triggerFallback();
+                }, { once: true });
+            } else {
+                showStreamError(
+                    'Stream Not Working',
+                    'Unsupported stream format on this device. Please try another server.',
+                    myToken
+                );
+            }
         }
 
         async function initLiveTvStream() {
@@ -1336,13 +2248,24 @@
                 document.getElementById('matchTitle').innerText = finalTitle;
                 document.title = `${finalTitle} - StreamX`;
 
+                if (typeof window.recordMatchWatchedIfSignedIn === 'function') {
+                    window.recordMatchWatchedIfSignedIn({
+                        matchId: matchedCh.id || matchId,
+                        title: finalTitle,
+                        category: 'live tv',
+                        isLiveTv: true
+                    });
+                }
+
                 const tvObj = {
                     id: matchedCh.id,
                     name: finalTitle,
                     stream_url: matchedCh.stream_url || (matchedCh.raw_url ? `/hls-proxy?url=${encodeURIComponent(matchedCh.raw_url)}` : ''),
                     raw_url: matchedCh.raw_url || '',
                     kid: matchedCh.kid || tvKidParam,
-                    key: matchedCh.key || tvKeyParam
+                    key: matchedCh.key || tvKeyParam,
+                    user_agent: matchedCh.userAgent || '',
+                    referer: matchedCh.referer || ''
                 };
 
                 activeServersMap = { server1: tvObj };
@@ -1380,7 +2303,7 @@
                         safeDecodeValue(slugId) === matchId ||
                         (queryTitle && title.toLowerCase() === queryTitle.toLowerCase())
                     ) {
-                        matched = { raw: m, title, teamA: tA, teamB: tB, flagA: info.teamAFlag, flagB: info.teamBFlag, info };
+                        matched = { raw: m, slugId, category: m.Category || 'sports', title, teamA: tA, teamB: tB, flagA: info.teamAFlag, flagB: info.teamBFlag, info };
                     }
                 });
 
@@ -1392,9 +2315,12 @@
                         const info = m.eventInfo || {};
                         const tA = info.teamA || m.event_name || "Team A";
                         const tB = info.teamB || "Team B";
+                        const title = m.event_name || `${tA} Vs ${tB}`;
                         matched = {
                             raw: m,
-                            title: m.event_name || `${tA} Vs ${tB}`,
+                            slugId: buildSlugId(m.Category, idxToUse, title),
+                            category: m.Category || 'sports',
+                            title,
                             teamA: tA,
                             teamB: tB,
                             flagA: info.teamAFlag,
@@ -1411,6 +2337,15 @@
                     document.getElementById('matchTitle').innerText = matched.title;
                 }
 
+                if (typeof window.recordMatchWatchedIfSignedIn === 'function') {
+                    window.recordMatchWatchedIfSignedIn({
+                        matchId: matched.slugId || matchId,
+                        title: matched.title,
+                        category: matched.category,
+                        isLiveTv: false
+                    });
+                }
+
                 if (matched.teamA || matched.teamB || matched.flagA || matched.flagB) {
                     document.getElementById('matchTeamsBanner').style.display = 'inline-flex';
                     applyFlagImage(document.getElementById('bannerFlagA'), matched.flagA, matched.teamA);
@@ -1423,7 +2358,6 @@
                     ? matched.raw.streams.filter(s => s && s.stream_url && s.stream_url.trim() !== "")
                     : [];
 
-                // Avoid background probing requests that compete with initial playback startup
                 activeServersMap = {};
                 validStreams.forEach((sObj, idx) => {
                     activeServersMap[`server${idx + 1}`] = sObj;
@@ -1564,9 +2498,6 @@
             const kid = (streamObj.kid || "").trim().replace(/-/g, "").toLowerCase();
             const key = (streamObj.key || "").trim().replace(/-/g, "").toLowerCase();
 
-            lastWatchTime = -1;
-            stuckTicks = 0;
-
             if (playerLoader) playerLoader.classList.remove('hidden');
             await destroyPlayers();
             if (myToken !== streamAttemptToken) return;
@@ -1617,10 +2548,25 @@
             skipBackBtn.style.display = 'inline-flex';
             skipFwdBtn.style.display = 'inline-flex';
 
-            const isDashMpd = directLink.toLowerCase().includes('.mpd') || Boolean(kid && key);
+            const isDashMpd = directLink.toLowerCase().includes('.mpd') || directLink.includes('/mpd-proxy') || Boolean(kid && key);
 
             if (isDashMpd && window.shaka && shaka.Player.isBrowserSupported()) {
                 try {
+                    let resolvedKid = kid;
+                    let resolvedKey = key;
+
+                    if ((!resolvedKid || !resolvedKey) && directLink.includes('/mpd-proxy')) {
+                        try {
+                            const probeResp = await fetch(directLink, { method: 'GET', cache: 'no-store' });
+                            const drmHdr = probeResp.headers.get('x-stream-drm') || '';
+                            if (drmHdr.includes(':')) {
+                                const [hKid, hKey] = drmHdr.split(':');
+                                resolvedKid = (hKid || '').trim().toLowerCase();
+                                resolvedKey = (hKey || '').trim().toLowerCase();
+                            }
+                        } catch (e) {}
+                    }
+
                     const shakaPlayer = new shaka.Player();
                     await shakaPlayer.attach(video);
                     if (myToken !== streamAttemptToken) {
@@ -1641,27 +2587,33 @@
 
                     const shakaConfig = {
                         streaming: {
-                            bufferingGoal: 12,
-                            rebufferingGoal: 4,
-                            bufferBehind: 8,
-                            startAtSegmentBoundary: false,
+                            rebufferingGoal: 1.5,
+                            bufferingGoal: 6,
                             jumpLargeGaps: true,
-                            inaccurateManifestTolerance: 2.5,
+                            stallEnabled: true,
                             retryParameters: {
-                                timeout: 4000,
-                                maxAttempts: 3,
-                                baseDelay: 250
+                                timeout: 10000,
+                                maxAttempts: 4,
+                                baseDelay: 300,
+                                backoffFactor: 1.5,
+                                fuzzFactor: 0.2
+                            }
+                        },
+                        manifest: {
+                            dash: {
+                                ignoreMinBufferTime: true,
+                                autoCorrectDrift: true
                             }
                         },
                         abr: {
-                            enabled: false,
-                            defaultBandwidthEstimate: 1200000
+                            enabled: true,
+                            defaultBandwidthEstimate: 1500000
                         }
                     };
-                    if (kid && key) {
+                    if (resolvedKid && resolvedKey) {
                         shakaConfig.drm = {
                             clearKeys: {
-                                [kid]: key
+                                [resolvedKid]: resolvedKey
                             }
                         };
                     }
@@ -1670,19 +2622,7 @@
                     await shakaPlayer.load(directLink);
                     if (myToken !== streamAttemptToken) return;
 
-                    const tracks = shakaPlayer.getVariantTracks ? shakaPlayer.getVariantTracks() : [];
-                    let lowestTrack = null;
-                    if (tracks.length > 0) {
-                        lowestTrack = tracks.reduce((best, t) => {
-                            const bwA = best.bandwidth || (best.height ? best.height * 1000 : Infinity);
-                            const bwB = t.bandwidth || (t.height ? t.height * 1000 : Infinity);
-                            return bwB < bwA ? t : best;
-                        }, tracks[0]);
-                        shakaPlayer.configure({ abr: { enabled: false } });
-                        shakaPlayer.selectVariantTrack(lowestTrack, true);
-                    }
-
-                    setupShakaQualityMenu(shakaPlayer, lowestTrack);
+                    setupShakaQualityMenu(shakaPlayer);
                     await kickPlayNow();
                     if (myToken !== streamAttemptToken) return;
                     hideOverlaysSafely();
@@ -1700,88 +2640,24 @@
                 }
             }
 
-            if (window.Hls && Hls.isSupported()) {
-                let hlsNetworkRetries = 0;
-                let hlsMediaRetries = 0;
-                const hls = new Hls({
-                    lowLatencyMode: false,
-                    startLevel: 0,
-                    maxBufferLength: 14,
-                    maxMaxBufferLength: 24,
-                    backBufferLength: 8,
-                    liveSyncDurationCount: 3,
-                    liveMaxLatencyDurationCount: 6,
-                    abrBandWidthFactor: 0.8,
-                    abrBandWidthUpFactor: 0.7,
-                    manifestLoadingTimeOut: 6000,
-                    levelLoadingTimeOut: 6000,
-                    fragLoadingTimeOut: 8000,
-                    enableWorker: true
-                });
-                currentHls = hls;
-                hls.loadSource(directLink);
-                hls.attachMedia(video);
+            const hasCustomHeaders = Boolean(streamObj.user_agent || streamObj.userAgent || streamObj.referer);
+            const alreadyProxied = directLink.includes('/hls-proxy');
+            const preferProxyFirst = !alreadyProxied && isAkamaiOrSonyStream(directLink, streamObj) && Boolean(socket);
 
-                hls.on(Hls.Events.MANIFEST_PARSED, async function (event, data) {
-                    if (myToken !== streamAttemptToken) return;
-                    const levels = data.levels || hls.levels || [];
-                    let minIdx = null;
-                    if (levels.length > 0) {
-                        minIdx = 0;
-                        let minBitrate = Infinity;
-                        levels.forEach((lvl, idx) => {
-                            const bw = lvl.bitrate || (lvl.height ? lvl.height * 1000 : Infinity);
-                            if (bw < minBitrate) {
-                                minBitrate = bw;
-                                minIdx = idx;
-                            }
-                        });
-                        hls.startLevel = minIdx;
-                        hls.loadLevel = minIdx;
-                        hls.currentLevel = minIdx;
-                        hls.nextLevel = minIdx;
-                    }
-                    setupHlsQualityMenu(hls, levels, minIdx);
-                    await kickPlayNow();
-                    if (myToken !== streamAttemptToken) return;
-                    hideOverlaysSafely();
-                    startWarmupBlurAfterConnect();
-                });
-
-                hls.on(Hls.Events.ERROR, function (event, data) {
-                    if (myToken !== streamAttemptToken) return;
-                    if (data.fatal) {
-                        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && hlsNetworkRetries < 3) {
-                            hlsNetworkRetries += 1;
-                            hls.startLoad();
-                        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && hlsMediaRetries < 2) {
-                            hlsMediaRetries += 1;
-                            hls.recoverMediaError();
-                        } else {
-                            showStreamError(
-                                'Stream Not Working',
-                                'This server is offline or blocked. Please try another server.',
-                                myToken
-                            );
-                        }
-                    }
-                });
-            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                video.src = directLink;
-                video.addEventListener('loadedmetadata', async function () {
-                    if (myToken !== streamAttemptToken) return;
-                    await kickPlayNow();
-                    if (myToken !== streamAttemptToken) return;
-                    hideOverlaysSafely();
-                    startWarmupBlurAfterConnect();
-                }, { once: true });
-            } else {
-                showStreamError(
-                    'Stream Not Working',
-                    'Unsupported stream format on this device. Please try another server.',
-                    myToken
+            if (!alreadyProxied && (hasCustomHeaders || preferProxyFirst) && socket) {
+                const proxiedUrl = await requestHlsProxyUrlViaSocket(
+                    directLink,
+                    streamObj.user_agent || streamObj.userAgent || '',
+                    streamObj.referer || 'https://www.sonyliv.com/'
                 );
+                if (myToken !== streamAttemptToken) return;
+                if (proxiedUrl) {
+                    startHlsSource(proxiedUrl, streamObj, myToken, true);
+                    return;
+                }
             }
+
+            startHlsSource(directLink, streamObj, myToken, !alreadyProxied && Boolean(socket));
         }
 
         function loadFeedServer(serverKey) {
@@ -1813,6 +2689,10 @@
                 }
                 await playStreamItem({ stream_url: directLink });
             });
+
+            socket.on('stadiumReaction', (data) => {
+                spawnChatBoxReaction(data);
+            });
         }
 
         function switchServer(serverType) {
@@ -1830,7 +2710,10 @@
             e.stopPropagation();
             qualityMenu.classList.toggle('active');
         });
-        window.addEventListener('click', () => { qualityMenu.classList.remove('active'); });
+        window.addEventListener('click', () => {
+            qualityMenu.classList.remove('active');
+            setReactionDropdownOpen(false);
+        });
 
         playPauseBtn.addEventListener('click', () => {
             if (video.paused) {
@@ -1862,6 +2745,33 @@
             syncAudioUiState();
         });
 
+        function setFullscreenChatOpen(open) {
+            if (!fsChatDrawer || !fsChatToggleBtn) return;
+            if (open) {
+                fsChatDrawer.classList.add('open');
+                fsChatToggleBtn.classList.add('active-toggle');
+                fsChatMessages.scrollTop = fsChatMessages.scrollHeight;
+            } else {
+                fsChatDrawer.classList.remove('open');
+                fsChatToggleBtn.classList.remove('active-toggle');
+            }
+        }
+
+        if (fsChatToggleBtn) {
+            fsChatToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = fsChatDrawer && fsChatDrawer.classList.contains('open');
+                setFullscreenChatOpen(!isOpen);
+            });
+        }
+
+        if (fsChatCloseBtn) {
+            fsChatCloseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setFullscreenChatOpen(false);
+            });
+        }
+
         fullscreenBtn.addEventListener('click', () => {
             if (!document.fullscreenElement) {
                 playerContainer.requestFullscreen().catch(err => alert(err.message));
@@ -1875,6 +2785,7 @@
         document.addEventListener('fullscreenchange', () => {
             if (!document.fullscreenElement) {
                 fullscreenBtn.innerHTML = '<i class="fa-solid fa-expand"></i>';
+                setFullscreenChatOpen(false);
             } else {
                 fullscreenBtn.innerHTML = '<i class="fa-solid fa-compress"></i>';
             }
@@ -1912,7 +2823,7 @@
         playerContainer.addEventListener('mousemove', showControls);
         playerContainer.addEventListener('touchstart', showControls);
 
-        // Chat & Room Logic
+        // Chat & Room Logic with Member Avatar, Name Color & Verified Badge
         const modal = document.getElementById('usernameModal');
         const usernameInput = document.getElementById('usernameInput');
         const joinBtn = document.getElementById('joinChatBtn');
@@ -1922,16 +2833,67 @@
         const chatMessages = document.getElementById('chatMessages');
 
         let hasJoinedRoom = false;
+        let lastSentMessageMeta = null;
+
+        window.resetGuestUsername = function () {
+            username = '';
+        };
+
+        function getCurrentSenderPayload() {
+            const member = typeof window.getActiveMemberChatProfile === 'function'
+                ? window.getActiveMemberChatProfile()
+                : null;
+            if (member && member.name) {
+                return {
+                    username: member.name,
+                    nameColor: member.nameColor || '#38bdf8',
+                    avatar: member.avatar || FALLBACK_FLAG,
+                    verified: true
+                };
+            }
+            const guestName = (username || '').trim();
+            return {
+                username: guestName,
+                nameColor: '',
+                avatar: '',
+                verified: false
+            };
+        }
 
         function joinMatchRoom(userLabel) {
             if (!socket) return;
-            if (hasJoinedRoom) {
-                if (userLabel) socket.emit('joinMatch', { matchId, username: userLabel });
-                return;
-            }
+            const sender = getCurrentSenderPayload();
+            const labelToUse = sender.verified ? sender.name : (userLabel || sender.username || 'Guest');
+            socket.emit('joinMatch', {
+                matchId,
+                username: labelToUse,
+                nameColor: sender.nameColor,
+                avatar: sender.avatar,
+                verified: sender.verified
+            });
             hasJoinedRoom = true;
-            socket.emit('joinMatch', { matchId, username: userLabel || 'Guest' });
         }
+
+        window.onMemberAuthReady = function (memberProfile) {
+            if (memberProfile && memberProfile.name) {
+                username = memberProfile.name;
+                localStorage.setItem('chat_username', username);
+                joinMatchRoom(memberProfile.name);
+            }
+            if (activeMatchFeedItem && typeof window.recordMatchWatchedIfSignedIn === 'function') {
+                window.recordMatchWatchedIfSignedIn({
+                    matchId: activeMatchFeedItem.slugId || matchId,
+                    title: activeMatchFeedItem.title,
+                    category: activeMatchFeedItem.category,
+                    isLiveTv: false
+                });
+            }
+        };
+
+        window.onMemberSignedOut = function () {
+            username = '';
+            joinMatchRoom('Guest');
+        };
 
         joinMatchRoom(username || 'Guest');
 
@@ -1959,14 +2921,15 @@
             modal.classList.remove('active');
 
             if (socket) {
-                socket.emit('joinMatch', { matchId, username });
+                socket.emit('joinMatch', { matchId, username, verified: false });
             }
 
-            const msgToSend = pendingMessage || msgInput.value.trim();
+            const msgToSend = pendingMessage || msgInput.value.trim() || fsMsgInput.value.trim();
             pendingMessage = null;
             if (msgToSend) {
                 sendChatMessage(msgToSend);
                 msgInput.value = '';
+                fsMsgInput.value = '';
             }
         }
 
@@ -1978,13 +2941,80 @@
             }
         });
 
-        function renderMessage(data) {
+        function normalizeIncomingMessage(rawData) {
+            const data = { ...(rawData || {}) };
+            const member = typeof window.getActiveMemberChatProfile === 'function'
+                ? window.getActiveMemberChatProfile()
+                : null;
+
+            const isOwnRecentEcho =
+                lastSentMessageMeta &&
+                String(data.message || '') === String(lastSentMessageMeta.message || '') &&
+                Date.now() - lastSentMessageMeta.sentAt < 4000;
+
+            if (isOwnRecentEcho) {
+                if (lastSentMessageMeta.username) data.username = lastSentMessageMeta.username;
+                if (lastSentMessageMeta.nameColor) data.nameColor = lastSentMessageMeta.nameColor;
+                if (lastSentMessageMeta.avatar) data.avatar = lastSentMessageMeta.avatar;
+                data.verified = Boolean(lastSentMessageMeta.verified);
+            } else if (
+                member &&
+                (!data.username || String(data.username).trim().toLowerCase() === 'user' || String(data.username).trim().toLowerCase() === 'guest')
+            ) {
+                data.username = member.name;
+                data.nameColor = member.nameColor || '#38bdf8';
+                data.avatar = member.avatar || FALLBACK_FLAG;
+                data.verified = true;
+            }
+
+            if (!data.username || !String(data.username).trim()) {
+                data.username = 'User';
+            }
+            data.verified = Boolean(data.verified);
+            return data;
+        }
+
+        function buildAuthorBadgeHtml(data) {
+            const nameText = data.username || 'User';
+            const userColor = data.nameColor || getUsernameColor(nameText);
+            const avatarHtml = data.avatar
+                ? `<img src="${escapeHtmlText(data.avatar)}" alt="${escapeHtmlText(nameText)}" class="chat-mini-avatar" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
+                : '';
+            const verifiedHtml = data.verified
+                ? `<i class="fa-solid fa-circle-check chat-verified-badge" title="Verified Member"></i>`
+                : '';
+            return {
+                userColor,
+                leftHtml: `${avatarHtml}<span style="color: ${escapeHtmlText(userColor)};">${escapeHtmlText(nameText)}</span>${verifiedHtml}`
+            };
+        }
+
+        function appendFullscreenMessage(rawData) {
+            if (!fsChatMessages) return;
+            const data = normalizeIncomingMessage(rawData);
+            const { leftHtml } = buildAuthorBadgeHtml(data);
+            const item = document.createElement('div');
+            item.className = 'fs-chat-msg';
+            item.innerHTML = `
+                <div style="font-weight: 700; margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <span class="msg-author-left">${leftHtml}</span>
+                    <span style="font-weight: 400; font-size: 10px; color: #9ca3af;">${escapeHtmlText(data.time || '')}</span>
+                </div>
+                <div style="color: #e5e7eb; word-break: break-word;">${escapeHtmlText(data.message || '')}</div>
+            `;
+            fsChatMessages.appendChild(item);
+            fsChatMessages.scrollTop = fsChatMessages.scrollHeight;
+        }
+
+        function renderMessage(rawData) {
+            const data = normalizeIncomingMessage(rawData);
             let replyHtml = '';
             if (data.replyTo) {
+                const replyColor = data.replyTo.nameColor || getUsernameColor(data.replyTo.username || 'User');
                 replyHtml = `
                     <div style="background: rgba(99, 102, 241, 0.15); border-left: 3px solid #6366f1; padding: 4px 8px; margin-bottom: 6px; border-radius: 4px; font-size: 11px; color: #cbd5e1;">
-                        <strong style="color: ${getUsernameColor(data.replyTo.username)};">${data.replyTo.username}</strong>
-                        <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #9ca3af;">${data.replyTo.message}</div>
+                        <strong style="color: ${escapeHtmlText(replyColor)};">${escapeHtmlText(data.replyTo.username)}</strong>
+                        <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #9ca3af;">${escapeHtmlText(data.replyTo.message)}</div>
                     </div>
                 `;
             }
@@ -1992,29 +3022,30 @@
             const safeMsgId = data.id || ('msg_' + Math.random());
             const safeText = (data.message || '').replace(/'/g, "\\'");
             const safeUser = (data.username || '').replace(/'/g, "\\'");
-            const userColor = getUsernameColor(data.username || 'User');
+            const { leftHtml } = buildAuthorBadgeHtml(data);
 
             chatMessages.innerHTML += `
-                <div class="message" data-msg-id="${safeMsgId}">
+                <div class="message" data-msg-id="${escapeHtmlText(safeMsgId)}">
                     ${replyHtml}
-                    <div class="msg-user" style="color: ${userColor};">
-                        ${data.username} 
-                        <span style="font-weight:normal; font-size:11px; color:#9ca3af; float:right;">${data.time || ''}</span>
+                    <div class="msg-user">
+                        <span class="msg-author-left">${leftHtml}</span>
+                        <span style="font-weight:normal; font-size:11px; color:#9ca3af; margin-right: 16px;">${escapeHtmlText(data.time || '')}</span>
                     </div>
-                    <div style="color: #e2e8f0; display: inline-block; width: 85%; word-break: break-word;">${data.message}</div>
+                    <div style="color: #e2e8f0; display: inline-block; width: 85%; word-break: break-word;">${escapeHtmlText(data.message || '')}</div>
                     
-                    <div style="position: absolute; right: 10px; top: 10px; cursor: pointer; color: #9ca3af; padding: 2px 6px;" onclick="toggleMsgMenu('${safeMsgId}')">
+                    <div style="position: absolute; right: 10px; top: 10px; cursor: pointer; color: #9ca3af; padding: 2px 6px;" onclick="toggleMsgMenu('${escapeHtmlText(safeMsgId)}')">
                         <i class="fa-solid fa-ellipsis-vertical"></i>
                     </div>
                     
-                    <div id="menu-${safeMsgId}" style="display: none; position: absolute; right: 25px; top: 25px; background: #1f1f2e; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); z-index: 10; padding: 5px 0;">
-                        <div style="padding: 6px 15px; font-size: 12px; color: #fff; cursor: pointer; white-space: nowrap;" onclick="setReply('${safeMsgId}', '${safeUser}', '${safeText}')">
+                    <div id="menu-${escapeHtmlText(safeMsgId)}" style="display: none; position: absolute; right: 25px; top: 25px; background: #1f1f2e; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); z-index: 10; padding: 5px 0;">
+                        <div style="padding: 6px 15px; font-size: 12px; color: #fff; cursor: pointer; white-space: nowrap;" onclick="setReply('${escapeHtmlText(safeMsgId)}', '${escapeHtmlText(safeUser)}', '${escapeHtmlText(safeText)}')">
                             <i class="fa-solid fa-reply"></i> Reply
                         </div>
                     </div>
                 </div>
             `;
             chatMessages.scrollTop = chatMessages.scrollHeight;
+            appendFullscreenMessage(data);
         }
 
         if (socket) {
@@ -2024,6 +3055,7 @@
 
             socket.on('chatHistory', (history) => {
                 chatMessages.innerHTML = '';
+                if (fsChatMessages) fsChatMessages.innerHTML = '';
                 history.forEach(data => renderMessage(data));
             });
 
@@ -2033,19 +3065,47 @@
         }
 
         function sendChatMessage(msg) {
+            const sender = getCurrentSenderPayload();
+            lastSentMessageMeta = {
+                message: msg,
+                username: sender.username || 'Guest',
+                nameColor: sender.nameColor,
+                avatar: sender.avatar,
+                verified: sender.verified,
+                sentAt: Date.now()
+            };
+
             if (socket) {
-                socket.emit('chatMessage', { message: msg, replyTo: replyingTo });
+                socket.emit('chatMessage', {
+                    message: msg,
+                    replyTo: replyingTo,
+                    username: sender.username,
+                    nameColor: sender.nameColor,
+                    avatar: sender.avatar,
+                    verified: sender.verified
+                });
             } else {
                 renderMessage({
                     id: 'local_' + Date.now(),
-                    username: username || 'You',
+                    username: sender.username || 'You',
+                    nameColor: sender.nameColor,
+                    avatar: sender.avatar,
+                    verified: sender.verified,
                     message: msg,
                     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                     replyTo: replyingTo
                 });
             }
             msgInput.value = '';
+            if (fsMsgInput) fsMsgInput.value = '';
             cancelReply();
+        }
+
+        function hasAnyChatIdentity() {
+            const member = typeof window.getActiveMemberChatProfile === 'function'
+                ? window.getActiveMemberChatProfile()
+                : null;
+            return Boolean((member && member.name) || (username && username.trim()));
         }
 
         chatForm.addEventListener('submit', (e) => {
@@ -2053,13 +3113,31 @@
             const msg = msgInput.value.trim();
             if (!msg) return;
 
-            if (!username) {
+            if (!hasAnyChatIdentity()) {
                 openUsernameModal(msg);
                 return;
             }
 
             sendChatMessage(msg);
         });
+
+        if (fsChatForm) {
+            fsChatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const msg = fsMsgInput.value.trim();
+                if (!msg) return;
+
+                if (!hasAnyChatIdentity()) {
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                    openUsernameModal(msg);
+                    return;
+                }
+
+                sendChatMessage(msg);
+            });
+        }
 
         function toggleMsgMenu(msgId) {
             const menu = document.getElementById(`menu-${msgId}`);
@@ -2082,7 +3160,7 @@
 
             previewBar.innerHTML = `
                 <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 90%;">
-                    <i class="fa-solid fa-reply" style="color: #6366f1;"></i> Replying to <strong style="color: ${getUsernameColor(username)};">${username}</strong>: <span style="color: #9ca3af;">${messageText}</span>
+                    <i class="fa-solid fa-reply" style="color: #6366f1;"></i> Replying to <strong style="color: ${getUsernameColor(username)};">${escapeHtmlText(username)}</strong>: <span style="color: #9ca3af;">${escapeHtmlText(messageText)}</span>
                 </div>
                 <i class="fa-solid fa-xmark" style="cursor: pointer; font-size: 14px; padding: 4px;" onclick="cancelReply()"></i>
             `;
