@@ -319,32 +319,54 @@
 
         .categories-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 12px;
             margin-top: 14px;
         }
 
         .cat-link-card {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 14px;
-            padding: 14px 10px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(99, 102, 241, 0.04));
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 15px;
+            padding: 15px 12px;
             text-align: center;
             text-decoration: none;
-            color: #fff;
-            font-size: 13px;
-            font-weight: 700;
-            transition: all 0.2s ease;
+            color: #f8fafc;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 7px;
+            gap: 8px;
             word-break: break-word;
         }
+        .cat-link-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent 20%, rgba(165, 180, 252, 0.14) 50%, transparent 80%);
+            transform: translateX(-100%);
+            transition: transform 0.45s ease;
+            pointer-events: none;
+        }
+        .cat-link-card:hover::before {
+            transform: translateX(100%);
+        }
         .cat-link-card:hover {
-            border-color: var(--primary-color);
-            background: rgba(99, 102, 241, 0.12);
-            transform: translateY(-2px);
+            border-color: rgba(129, 140, 248, 0.75);
+            background: linear-gradient(145deg, rgba(99, 102, 241, 0.2), rgba(56, 189, 248, 0.08));
+            box-shadow: 0 10px 24px rgba(99, 102, 241, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            transform: translateY(-3px);
+            color: #ffffff;
+        }
+        .cat-link-card:active {
+            transform: translateY(-1px) scale(0.98);
         }
 
         .tapmad-green-trigger {
@@ -620,6 +642,178 @@
             font-size: 12px;
         }
 
+        /* Telegram Community Banner */
+        .telegram-community-box {
+            margin-top: 28px;
+            background: linear-gradient(135deg, rgba(14, 116, 144, 0.22), rgba(37, 99, 235, 0.18), rgba(15, 23, 42, 0.94));
+            border: 1px solid rgba(56, 189, 248, 0.36);
+            border-radius: 20px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            box-shadow: 0 12px 30px rgba(2, 132, 199, 0.16);
+        }
+
+        .telegram-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            max-width: 640px;
+        }
+
+        .telegram-icon-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            color: #fff;
+            font-size: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.38);
+        }
+
+        .telegram-title {
+            margin: 0 0 4px 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+
+        .telegram-desc {
+            margin: 0;
+            font-size: 12.5px;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .telegram-join-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 12px 20px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            box-shadow: 0 8px 22px rgba(14, 165, 233, 0.38);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+            flex-shrink: 0;
+        }
+
+        .telegram-join-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.07);
+        }
+
+        .telegram-join-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Privacy Policy Modal */
+        .privacy-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10001;
+            background: rgba(5, 6, 10, 0.84);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .privacy-overlay.active {
+            display: flex;
+        }
+
+        .privacy-modal {
+            width: 100%;
+            max-width: 580px;
+            max-height: 82vh;
+            background: linear-gradient(155deg, #161824, #0d0e15);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            border-radius: 20px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .privacy-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .privacy-modal-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .privacy-modal-body {
+            padding: 16px 20px 22px 20px;
+            overflow-y: auto;
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .privacy-modal-body h4 {
+            margin: 14px 0 6px 0;
+            font-size: 14px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .privacy-modal-body h4:first-child {
+            margin-top: 0;
+        }
+
+        .privacy-modal-body p {
+            margin: 0 0 10px 0;
+        }
+
+        .privacy-trigger-btn {
+            background: transparent;
+            border: none;
+            color: #a5b4fc;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            padding: 0;
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .privacy-trigger-btn:hover {
+            color: #fff;
+        }
+
         .site-footer {
             position: relative;
             z-index: 1;
@@ -630,6 +824,30 @@
             text-align: center;
             color: #9ca3af;
             font-size: 12.5px;
+        }
+
+        .dev-by-sl {
+            font-size: 13.5px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            color: #e2e8f0;
+            min-height: 22px;
+            margin-bottom: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dev-by-sl::after {
+            content: "|";
+            margin-left: 3px;
+            color: #818cf8;
+            animation: caretBlink 0.75s infinite;
+        }
+
+        @keyframes caretBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
         }
 
         /* Always-visible Fixed Bottom Dock Bar */
@@ -701,6 +919,8 @@
         </div>
         <a href="/" class="drawer-link active"><i class="fa-solid fa-house"></i> Home</a>
         <a href="/ranking.html" class="drawer-link"><i class="fa-solid fa-trophy"></i> Cricket Ranking</a>
+        <a href="https://t.me/your_streamx_group" target="_blank" rel="noopener noreferrer" class="drawer-link"><i class="fa-brands fa-telegram" style="color: #38bdf8;"></i> Telegram Group</a>
+        <button type="button" class="drawer-link" style="width: 100%; cursor: pointer; text-align: left;" onclick="toggleRightDrawer(false); openPrivacyModal();"><i class="fa-solid fa-shield-halved" style="color: #a5b4fc;"></i> Privacy Policy</button>
     </aside>
 
     <div class="container">
@@ -717,14 +937,14 @@
 
         <!-- 1. Categories Section -->
         <div class="categories-section" id="categories">
-            <h2 style="margin: 0; font-size: 17px; font-weight: 800; color: #fff;"><i class="fa-solid fa-layer-group" style="color: var(--primary-color);"></i> Categories</h2>
+            <h2 style="margin: 0; font-size: 17px; font-weight: 800; color: #fff;"><i class="fa-solid fa-layer-group" style="color: var(--primary-color);"></i> CATEGORIES</h2>
             <div class="categories-grid">
-                <a href="/category/cricket" class="cat-link-card">🏏 Cricket</a>
-                <a href="/category/football" class="cat-link-card">⚽ Football</a>
-                <a href="/category/basketball" class="cat-link-card">🏀 Basketball</a>
-                <a href="/category/motorsports" class="cat-link-card">🏎️ Motorsports</a>
-                <a href="/category/boxing" class="cat-link-card">🥊 Boxing / UFC</a>
-                <a href="/category/hockey" class="cat-link-card">🏒 Hockey</a>
+                <a href="/category/cricket" class="cat-link-card">🏏 CRICKET</a>
+                <a href="/category/football" class="cat-link-card">⚽ FOOTBALL</a>
+                <a href="/category/basketball" class="cat-link-card">🏀 BASKETBALL</a>
+                <a href="/category/motorsports" class="cat-link-card">🏎️ MOTORSPORTS</a>
+                <a href="/category/boxing" class="cat-link-card">🥊 BOXING / UFC</a>
+                <a href="/category/hockey" class="cat-link-card">🏒 HOCKEY</a>
             </div>
         </div>
 
@@ -773,10 +993,59 @@
             <div class="cricket-match-card" style="text-align: center; color: #9ca3af;">Loading live cricket matches...</div>
         </div>
 
+        <!-- Telegram Community Join Section -->
+        <section class="telegram-community-box" aria-label="Join StreamX Telegram Group">
+            <div class="telegram-info">
+                <div class="telegram-icon-badge">
+                    <i class="fa-brands fa-telegram"></i>
+                </div>
+                <div>
+                    <h3 class="telegram-title">JOIN OUR OFFICIAL TELEGRAM GROUP</h3>
+                    <p class="telegram-desc">Get instant live cricket &amp; sports stream alerts, backup server links, and match updates directly on Telegram.</p>
+                </div>
+            </div>
+            <a href="https://t.me/your_streamx_group" target="_blank" rel="noopener noreferrer" class="telegram-join-btn">
+                <i class="fa-brands fa-telegram"></i> Join Telegram
+            </a>
+        </section>
+
+    </div>
+
+    <!-- Privacy Policy Modal -->
+    <div class="privacy-overlay" id="privacyOverlay" role="dialog" aria-modal="true" aria-labelledby="privacyOverlayTitle">
+        <div class="privacy-modal">
+            <div class="privacy-modal-head">
+                <h3 class="privacy-modal-title" id="privacyOverlayTitle">
+                    <i class="fa-solid fa-shield-halved" style="color: #a5b4fc;"></i> Privacy Policy
+                </h3>
+                <button type="button" class="tapmad-close-btn" onclick="closePrivacyModal()" aria-label="Close Privacy Policy">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="privacy-modal-body">
+                <h4>1. Information We Collect</h4>
+                <p>StreamX does not require user registration or personal accounts to browse live sports schedules. Basic technical details such as browser type, device viewport, or search queries entered on the page remain strictly functional for your session.</p>
+
+                <h4>2. Live Streams &amp; External Links</h4>
+                <p>Match feeds, team logos, and community channels (such as our Telegram group) may link to or load third-party sources. Those external platforms operate under their own privacy policies and terms.</p>
+
+                <h4>3. Cookies &amp; Local Storage</h4>
+                <p>We do not use invasive tracking cookies to sell personal data. Standard browser caching or network requests are used only to keep live match listings and channel counts up to date.</p>
+
+                <h4>4. Changes to This Policy</h4>
+                <p>We may update this Privacy Policy from time to time as StreamX evolves. Continued use of StreamX indicates acceptance of the current policy.</p>
+            </div>
+        </div>
     </div>
 
     <footer class="site-footer">
+        <div class="dev-by-sl" id="devBySriLankaText" aria-label="DEVELOPER BY SRILANKA"></div>
         <p style="margin: 0;">&copy; 2026 StreamX. All rights reserved.</p>
+        <div>
+            <button type="button" class="privacy-trigger-btn" onclick="openPrivacyModal()">
+                <i class="fa-solid fa-shield-halved"></i> Privacy Policy
+            </button>
+        </div>
     </footer>
 
     <nav class="bottom-nav-bar" aria-label="Bottom Navigation">
@@ -788,6 +1057,65 @@
     </nav>
 
     <script>
+        (function startDevBySriLankaLoop() {
+            const el = document.getElementById("devBySriLankaText");
+            if (!el) return;
+            const phrase = "DEVELOPER BY SRILANKA";
+            const cycleMs = 5000;
+            const typeStepMs = 75;
+            const eraseStepMs = 45;
+            let index = 0;
+            let timerId = null;
+
+            function clearTimer() {
+                if (timerId) {
+                    clearTimeout(timerId);
+                    timerId = null;
+                }
+            }
+
+            function typeNext() {
+                if (index <= phrase.length) {
+                    el.textContent = phrase.slice(0, index);
+                    index += 1;
+                    timerId = setTimeout(typeNext, typeStepMs);
+                } else {
+                    const typedDuration = phrase.length * typeStepMs;
+                    const holdMs = Math.max(800, cycleMs - typedDuration - (phrase.length * eraseStepMs));
+                    timerId = setTimeout(eraseNext, holdMs);
+                }
+            }
+
+            function eraseNext() {
+                if (index > 0) {
+                    index -= 1;
+                    el.textContent = phrase.slice(0, index);
+                    timerId = setTimeout(eraseNext, eraseStepMs);
+                } else {
+                    timerId = setTimeout(typeNext, 350);
+                }
+            }
+
+            typeNext();
+        })();
+
+        function openPrivacyModal() {
+            const overlay = document.getElementById("privacyOverlay");
+            if (overlay) overlay.classList.add("active");
+        }
+
+        function closePrivacyModal() {
+            const overlay = document.getElementById("privacyOverlay");
+            if (overlay) overlay.classList.remove("active");
+        }
+
+        document.addEventListener("click", (e) => {
+            const overlay = document.getElementById("privacyOverlay");
+            if (overlay && overlay.classList.contains("active") && e.target === overlay) {
+                closePrivacyModal();
+            }
+        });
+
         function toggleRightDrawer(open) {
             const drawer = document.getElementById("rightDrawer");
             const backdrop = document.getElementById("drawerBackdrop");
